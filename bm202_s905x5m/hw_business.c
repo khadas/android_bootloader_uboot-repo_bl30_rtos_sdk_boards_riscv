@@ -18,7 +18,7 @@
 void hw_business_process(void)
 {
 	iUartInit();
-	vMbInit();
+	iMboxInit();
 	vCecCallbackInit(CEC_CHIP_S7D);
 	vRtcInit();
 	//rtc_init();

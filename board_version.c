@@ -27,7 +27,7 @@ void output_aocpu_info(void)
 #define GET_BL30_VERSION_SIZE 0x30303000
 #define GET_BL30_VERSION_INFO 0x30303001
 #define GET_BL30_VERSION_TIME 0x30303002
-#define BL30_VERSION_LEN_ONCE_MAX MHU_DATA_SIZE
+#define BL30_VERSION_LEN_ONCE_MAX MBOX_DATA_SIZE
 
 static uint8_t ver_items_num, ver_get_cur_items, ver_items_trans_once;
 static int ver_total_size, ver_item_size;
@@ -88,7 +88,7 @@ int bl30_plat_save_version(void)
 {
 	int ret;
 
-	ret = xInstallRemoteMessageCallbackFeedBack(AOREE_CHANNEL,
+	ret = xInstallRemoteMessageCallbackFeedBack(REE2AO_CHANNEL,
 		MBX_CMD_SAVE_BL30_VERSION, xMboxBL30VersionSave, 1);
 	if (ret == MBOX_CALL_MAX) {
 		printf("mbox cmd 0x%x register fail\n", MBX_CMD_SAVE_BL30_VERSION);

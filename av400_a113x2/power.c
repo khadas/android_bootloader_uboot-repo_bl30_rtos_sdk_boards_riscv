@@ -27,6 +27,7 @@
 #include "suspend_debug_a5.h"
 #endif
 #include "suspend_err.h"
+#include "dsp.h"
 
 /*#define SHOW_LATENCY */
 
@@ -77,9 +78,6 @@ static void *xMboxVadWakeup(void *msg)
 
 void str_hw_init(void)
 {
-	int ret;
-
-
 #ifdef SHOW_LATENCY
 	start_suspend_time = timere_read_us();
 #endif
@@ -106,11 +104,6 @@ void str_hw_init(void)
 
 	vETHInit();
 
-	ret = xInstallRemoteMessageCallbackFeedBack(AODSPA_CHANNEL, MBX_CMD_VAD_AWE_WAKEUP,
-									xMboxVadWakeup, 0);
-	if (ret)
-		printf("mbox cmd 0x%x register fail\n", MBX_CMD_VAD_AWE_WAKEUP);
-
 	vBackupAndClearGpioIrqReg();
 #if BL30_SUSPEND_DEBUG_EN
 	if (!IS_EN(BL30_SARADC_WAKEUP_MASK))
@@ -121,6 +114,7 @@ void str_hw_init(void)
 		printf("skip SARADC wakeup\n");
 #endif
 	vGpioIRQInit();
+	vDSPVadWakeupInit();
 
 #if BL30_SUSPEND_DEBUG_EN
 	exit_func_print();
@@ -140,7 +134,6 @@ void str_hw_disable(void)
 
 	vETHDeint();
 
-	xUninstallRemoteMessageCallback(AODSPA_CHANNEL, MBX_CMD_VAD_AWE_WAKEUP);
 #if BL30_SUSPEND_DEBUG_EN
 	if (!IS_EN(BL30_SARADC_WAKEUP_MASK))
 #endif
@@ -148,6 +141,8 @@ void str_hw_disable(void)
 
 	vRestoreGpioIrqReg();
 	rtc_disable_irq();
+	vDSPVadWakeupDeinit();
+
 #if BL30_SUSPEND_DEBUG_EN
 	exit_func_print();
 #endif

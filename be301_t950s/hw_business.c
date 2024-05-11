@@ -20,7 +20,7 @@
 void hw_business_process(void)
 {
 	iUartInit();
-	vMbInit();
+	iMboxInit();
 	vCoreFsmIdleInit();
 	vCecCallbackInit(CEC_CHIP_TXHD2);
 	vRtcInit();

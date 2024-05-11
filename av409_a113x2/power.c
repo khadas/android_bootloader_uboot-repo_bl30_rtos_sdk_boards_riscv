@@ -24,6 +24,7 @@
 #include "mailbox-api.h"
 #include "rtc.h"
 #include "suspend_err.h"
+#include "dsp.h"
 
 /*#define SHOW_LATENCY */
 
@@ -70,8 +71,6 @@ static void *xMboxVadWakeup(void *msg)
 
 void str_hw_init(void)
 {
-	int ret;
-
 #ifdef SHOW_LATENCY
 	start_suspend_time = timere_read_us();
 #endif
@@ -80,16 +79,11 @@ void str_hw_init(void)
 		vIRHandler);
 	vETHInit();
 
-
-	ret = xInstallRemoteMessageCallbackFeedBack(AODSPA_CHANNEL, MBX_CMD_VAD_AWE_WAKEUP,
-									xMboxVadWakeup, 0);
-	if (ret)
-		printf("mbox cmd 0x%x register fail\n", MBX_CMD_VAD_AWE_WAKEUP);
-
 	vBackupAndClearGpioIrqReg();
 	vGpioIRQInit();
 	vKeyPadInit();
 	rtc_enable_irq();
+	vDSPVadWakeupInit();
 }
 
 void str_hw_disable(void)
@@ -97,12 +91,10 @@ void str_hw_disable(void)
 	/*disable wakeup source interrupt*/
 	vIRDeint();
 	vETHDeint();
-
-	xUninstallRemoteMessageCallback(AODSPA_CHANNEL, MBX_CMD_VAD_AWE_WAKEUP);
-
 	vKeyPadDeinit();
 	vRestoreGpioIrqReg();
 	rtc_disable_irq();
+	vDSPVadWakeupDeinit();
 }
 
 u32 str_power_on(int shutdown_flag)

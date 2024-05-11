@@ -18,7 +18,7 @@
 
 void hw_business_process(void)
 {
-	vMbInit();
+	iMboxInit();
 	vCecMBoxCallbackInit();
 	vRtcInit();
 	//rtc_init();

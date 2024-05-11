@@ -29,7 +29,7 @@ extern void vSpicc1Test(void);
 void hw_business_process(void)
 {
 	iUartInit();
-	vMbInit();
+	iMboxInit();
 	vCecCallbackInit(CEC_CHIP_T5M);
 	vRtcInit();
 	//rtc_init();

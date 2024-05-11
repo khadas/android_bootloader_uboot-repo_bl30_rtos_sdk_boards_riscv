@@ -19,7 +19,7 @@
 void hw_business_process(void)
 {
 	iUartInit();
-	vMbInit();
+	iMboxInit();
 #ifdef CONFIG_CEC
 	vCecMBoxCallbackInit();
 #endif
