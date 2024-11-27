@@ -301,6 +301,7 @@ u32 str_power_off(int shutdown_flag)
 	if (!IS_EN(BL30_SKIP_POWER_SWITCH)) {
 #endif
 		/***power off vcc_5v***/
+/*
 		ret = xGpioSetDir(GPIO_TEST_N, GPIO_DIR_OUT);
 		if (ret < 0) {
 			return PWR_ERROR_VCC5V;
@@ -310,7 +311,7 @@ u32 str_power_off(int shutdown_flag)
 		if (ret < 0) {
 			return PWR_ERROR_VCC5V;
 		}
-
+*/
 		if (shutdown_flag) {
 			/***power off wol &vad*** cause vddq issue*/
 /*			ret = xGpioSetDir(GPIOD_4, GPIO_DIR_OUT);
