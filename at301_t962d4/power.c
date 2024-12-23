@@ -20,7 +20,9 @@
 #endif
 #include "power.h"
 #include "stick_mem.h"
+#include "hdmirx_wake.h"
 
+#define CONFIG_HDMIRX_PLUGIN_WAKEUP
 #define CONFIG_CEC_TASK
 #ifdef CONFIG_CEC_TASK
 #include "hdmi_cec.h"
@@ -69,6 +71,11 @@ void str_hw_init(void)
 	vBackupAndClearGpioIrqReg();
 	vGpioIRQInit();
 	vKeyPadInit();
+#ifdef CONFIG_HDMIRX_PLUGIN_WAKEUP
+	/*ctrl of 5v wake up*/
+	if (REG32(TOP_EDID_RAM_OVR0_DATA_T5W) & 0x1)
+		hdmirx_GpioIRQRegister();
+#endif
 #if CONFIG_WIFI_BT_WAKE
 	wifi_bt_wakeup_init();
 #endif
@@ -90,6 +97,10 @@ void str_hw_disable(void)
 #endif
 	vKeyPadDeinit();
 	vRestoreGpioIrqReg();
+	#ifdef CONFIG_HDMIRX_PLUGIN_WAKEUP
+	if (REG32(TOP_EDID_RAM_OVR0_DATA_T5W) & 0x1)
+		hdmirx_GpioIRQFree();
+	#endif
 }
 
 static void str_gpio_backup(void)

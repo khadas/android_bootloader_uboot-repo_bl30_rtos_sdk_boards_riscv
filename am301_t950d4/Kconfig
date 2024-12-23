@@ -23,5 +23,6 @@ config BOARD_AM301_T950D4
 	select IR
 	select ETHERNET
 	select VERSION_FULL_INFO
+	select HDMIRX
 	help
 	  Enable Amlogic AM301 Board.

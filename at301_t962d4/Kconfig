@@ -25,5 +25,6 @@ config BOARD_AT301_T962D4
 	select ETHERNET
 	select VERSION_FULL_INFO
 	select WIFI_BT_WAKE
+	select HDMIRX
 	help
 	  Enable Amlogic AT301 Board.
