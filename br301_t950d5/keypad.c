@@ -71,18 +71,27 @@ struct xAdcKeyInfo adcKeyInfo[] = {
 	ADC_KEY_INFO(ADC_KEY_ID_MENU, 0, SARADC_CH1, EVENT_SHORT, vAdcKeyCallBack, NULL),
 };
 
-void vKeyPadInit(void)
+void vKeyPadCreate(void)
 {
 	vCreateAdcKey(adcKeyInfo, sizeof(adcKeyInfo) / sizeof(struct xAdcKeyInfo));
-	vAdcKeyEnable();
 	vCreateGpioKey(gpioKeyInfo, sizeof(gpioKeyInfo) / sizeof(struct xGpioKeyInfo));
+
+	vDynamicKeypadInit();
+}
+
+void vKeyPadInit(void)
+{
+	if (vAdcKeyIsEmpty())
+		vCreateAdcKey(adcKeyInfo, sizeof(adcKeyInfo) / sizeof(struct xAdcKeyInfo));
+	if (vGpioKeyIsEmpty())
+		vCreateGpioKey(gpioKeyInfo, sizeof(gpioKeyInfo) / sizeof(struct xGpioKeyInfo));
+
+	vAdcKeyEnable();
 	vGpioKeyEnable();
 }
 
 void vKeyPadDeinit(void)
 {
 	vAdcKeyDisable();
-	vDestroyAdcKey();
 	vGpioKeyDisable();
-	vDestroyGpioKey();
 }

@@ -15,6 +15,7 @@
 #include "vrtc.h"
 #include "hwspinlock.h"
 #include "ir.h"
+#include "keypad.h"
 
 void hw_business_process(void)
 {
@@ -29,4 +30,5 @@ void hw_business_process(void)
 #ifdef CONFIG_HWSPINLOCK
 	vHwLockInit(HW_SPIN_LOCK0, 0);
 #endif
+	vKeyPadCreate();
 }
