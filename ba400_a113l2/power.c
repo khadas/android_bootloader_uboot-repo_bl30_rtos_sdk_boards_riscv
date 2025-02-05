@@ -24,6 +24,7 @@
 #include "rtc.h"
 #include "meson_i2c_slave.h"
 #include "uart.h"
+#include "suspend_err.h"
 
 /*#define SHOW_LATENCY */
 
@@ -106,25 +107,7 @@ void str_hw_disable(void)
 	rtc_disable_irq();
 }
 
-static void str_gpio_backup(void)
-{
-	//TODO:
-
-	//Example:
-	//if (xBankStateBackup("A"))
-	//	printf("xBankStateBackup fail\n");
-}
-
-static void str_gpio_restore(void)
-{
-	//TODO:
-
-	//Example:
-	//if (xBankStateRestore("A"))
-	//	printf("xBankStateRestore fail\n");
-}
-
-void str_power_on(int shutdown_flag)
+u32 str_power_on(int shutdown_flag)
 {
 	int ret;
 
@@ -142,42 +125,36 @@ void str_power_on(int shutdown_flag)
 	/***set vdd_cpu val***/
 	ret = vPwmMesonsetvoltage(VDDCPU_VOLT, vdd_cpu);
 	if (ret < 0) {
-		printf("VDD_CPU pwm set fail\n");
-		return;
+		return PWR_ERROR_VDDCPU;
 	}
 
 	/***power on vdd_cpu***/
 	ret = xGpioSetDir(GPIO_TEST_N, GPIO_DIR_OUT);
 	if (ret < 0) {
-		printf("VDD_CPU set gpio dir fail\n");
-		return;
+		return PWR_ERROR_VDDCPU;
 	}
 
 	ret = xGpioSetValue(GPIO_TEST_N, GPIO_LEVEL_HIGH);
 	if (ret < 0) {
-		printf("VDD_CPU set gpio val fail\n");
-		return;
+		return PWR_ERROR_VDDCPU;
 	}
 
 	/***set vdd_ee val***/
 	ret = vPwmMesonsetvoltage(VDDEE_VOLT, vdd_ee);
 	if (ret < 0) {
-		printf("VDD_EE pwm set fail\n");
-		return;
+		return PWR_ERROR_VDDEE;
 	}
 
 	if (shutdown_flag) {
 		/***power on DDR_EN***/
 		ret = xGpioSetDir(GPIOAO_0, GPIO_DIR_OUT);
 		if (ret < 0) {
-			printf("DDR_EN set gpio dir fail\n");
-			return;
+			return PWR_ERROR_DDR_EN;
 		}
 
 		ret = xGpioSetValue(GPIOAO_0, GPIO_LEVEL_HIGH);
 		if (ret < 0) {
-			printf("DDR_EN gpio val fail\n");
-			return;
+			return PWR_ERROR_DDR_EN;
 		}
 #ifdef CONFIG_UART_WAKEUP
 		vUartWakeupDeint(NULL);
@@ -187,24 +164,21 @@ void str_power_on(int shutdown_flag)
 	/*HW need POWERON_VDDCPU_DELAY for VDDCPU stable, So SW add margin to 10ms*/
 	vTaskDelay(POWERON_VDDCPU_DELAY);
 
-	printf("vdd_cpu on\n");
+	printf("vddcpu on\n");
 #ifdef SHOW_LATENCY
 	end_resume_time = timere_read_us();
-	printf("BL30 system_suspend TS: %d  TE: %d\n", start_suspend_time, end_suspend_time);
-	printf("BL30 system_resume TS: %d  TE: %d\n", start_resume_time, end_resume_time);
+	printf("BL30 su TS: %d TE: %d\n", start_suspend_time, end_suspend_time);
+	printf("BL30 re TS: %d TE: %d\n", start_resume_time, end_resume_time);
 #endif
 	/* this reset must excute immediately after power on because the wrapper is reseted*/
 	if (shutdown_flag)
 		watchdog_reset_system();
-
-	str_gpio_restore();
+	return 0;
 }
 
-void str_power_off(int shutdown_flag)
+u32 str_power_off(int shutdown_flag)
 {
 	int ret;
-
-	str_gpio_backup();
 
 	(void)shutdown_flag;
 
@@ -212,27 +186,23 @@ void str_power_off(int shutdown_flag)
 		/***power off DDR_EN***/
 		ret = xGpioSetDir(GPIOAO_0, GPIO_DIR_OUT);
 		if (ret < 0) {
-			printf("DDR_EN set gpio dir fail\n");
-			return;
+			return PWR_ERROR_DDR_EN;
 		}
 		/***for rtc only power save***/
 		ret = xPinconfSet(GPIOAO_0, PINF_CONFIG_BIAS_DISABLE);
 		if (ret < 0) {
-			printf("DDR_EN set gpio BIAS fail\n");
-			return;
+			return PWR_ERROR_DDR_EN;
 		}
 
 		ret = xGpioSetValue(GPIOAO_0, GPIO_LEVEL_LOW);
 		if (ret < 0) {
-			printf("DDR_EN gpio val fail\n");
-			return;
+			return PWR_ERROR_DDR_EN;
 		}
 
 		/***for rtc only power save***/
 		ret = xPinconfSet(GPIOAO_4, PINF_CONFIG_BIAS_DISABLE);
 		if (ret < 0) {
-			printf("PMIC_SLEEP set gpio BIAS fail\n");
-			return;
+			return PWR_ERROR_DDR_EN;
 		}
 
 	}
@@ -240,41 +210,34 @@ void str_power_off(int shutdown_flag)
 	/***set vdd_ee val***/
 	vdd_ee = vPwmMesongetvoltage(VDDEE_VOLT);
 	if (vdd_ee < 0) {
-		printf("vdd_EE pwm get fail\n");
-		return;
+		return PWR_ERROR_VDDEE;
 	}
 
 	ret = vPwmMesonsetvoltage(VDDEE_VOLT, 770);
 	if (ret < 0) {
-		printf("vdd_EE pwm set fail\n");
-		return;
+		return PWR_ERROR_VDDEE;
 	}
 
 	/***set vdd_cpu val***/
 	vdd_cpu = vPwmMesongetvoltage(VDDCPU_VOLT);
-	if (vdd_ee < 0) {
-		printf("VDD_CPU pwm get fail\n");
-		return;
-	}
+	if (vdd_cpu < 0)
+		return PWR_ERROR_VDDCPU;
 
 	/***power off vdd_cpu***/
 	ret = xGpioSetDir(GPIO_TEST_N, GPIO_DIR_OUT);
 	if (ret < 0) {
-		printf("vdd_cpu set gpio dir fail\n");
-		return;
+		return PWR_ERROR_VDDCPU;
 	}
 
 	/***for rtc only power save***/
 	ret = xPinconfSet(GPIO_TEST_N, PINF_CONFIG_BIAS_DISABLE);
 	if (ret < 0) {
-		printf("vdd_cpu set gpio BIAS fail\n");
-		return;
+		return PWR_ERROR_VDDCPU;
 	}
 
 	ret = xGpioSetValue(GPIO_TEST_N, GPIO_LEVEL_LOW);
 	if (ret < 0) {
-		printf("vdd_cpu set gpio val fail\n");
-		return;
+		return PWR_ERROR_VDDCPU;
 	}
 
 	/* set GPIOE_1 pinmux to gpio */
@@ -283,8 +246,7 @@ void str_power_off(int shutdown_flag)
 	/***set vddcpu pwm to input***/
 	ret = xGpioSetDir(GPIOE_1, GPIO_DIR_IN);
 	if (ret < 0) {
-		printf("GPIOE_1 set gpio dir fail\n");
-		return;
+		return PWR_ERROR_VDDCPU;
 	}
 
 	/*disable PWM CLK*/
@@ -308,9 +270,10 @@ void str_power_off(int shutdown_flag)
 		// xI2cSlaveMesonInit(0, 0);
 	}
 
-	printf("vdd_cpu off\n");
+	printf("vddcpu off\n");
 
 #ifdef SHOW_LATENCY
 	end_suspend_time = timere_read_us();
 #endif
+	return 0;
 }

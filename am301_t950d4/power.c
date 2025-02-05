@@ -20,6 +20,7 @@
 #include "power.h"
 #include "stick_mem.h"
 #include "hdmirx_wake.h"
+#include "suspend_err.h"
 
 static TaskHandle_t cecTask;
 static int vdd_ee;
@@ -88,67 +89,43 @@ void str_hw_disable(void)
 	#endif
 }
 
-static void str_gpio_backup(void)
-{
-	//TODO:
-
-	//Example:
-	//if (xBankStateBackup("A"))
-	//	printf("xBankStateBackup fail\n");
-}
-
-static void str_gpio_restore(void)
-{
-	//TODO:
-
-	//Example:
-	//if (xBankStateRestore("A"))
-	//	printf("xBankStateRestore fail\n");
-}
-
-void str_power_on(int shutdown_flag)
+u32 str_power_on(int shutdown_flag)
 {
 	int ret;
 
 	/***set vdd_ee val***/
 	ret = vPwmMesonsetvoltage(VDDEE_VOLT, vdd_ee);
 	if (ret < 0) {
-		printf("vdd_EE pwm set fail\n");
-		return;
+		return PWR_ERROR_VDDEE;
 	}
 
 	/***set vdd_ee val***/
 	ret = vPwmMesonsetvoltage(VDDCPU_VOLT, vdd_cpu);
 	if (ret < 0) {
-		printf("vdd_CPU pwm set fail\n");
-		return;
+		return PWR_ERROR_VDDCPU;
 	}
 
 	/***power on vcc3.3***/
 	ret = xGpioSetDir(GPIOD_10, GPIO_DIR_OUT);
 	if (ret < 0) {
-		printf("vcc3.3 set gpio dir fail\n");
-		return;
+		return PWR_ERROR_VCC3V3;
 	}
 
 	ret = xGpioSetValue(GPIOD_10, GPIO_LEVEL_HIGH);
 	if (ret < 0) {
-		printf("vcc3.3 set gpio val fail\n");
-		return;
+		return PWR_ERROR_VCC3V3;
 	}
 
 	if (shutdown_flag) {
 		/***power on VDDQ/VDDCPU***/
 		ret = xGpioSetDir(GPIOD_4, GPIO_DIR_OUT);
 		if (ret < 0) {
-			printf("VDDCPU/VDDQ set gpio dir fail\n");
-			return;
+			return PWR_ERROR_VDDQ;
 		}
 
 		ret = xGpioSetValue(GPIOD_4, GPIO_LEVEL_HIGH);
 		if (ret < 0) {
-			printf("VDDCPU/VDDQ set gpio val fail\n");
-			return;
+			return PWR_ERROR_VDDQ;
 		}
 		/*Wait POWERON_VDDCPU_DELAY for VDDCPU stable*/
 		vTaskDelay(POWERON_VDDCPU_DELAY);
@@ -159,16 +136,14 @@ void str_power_on(int shutdown_flag)
 
 	/*Wait POWERON_VDDIO_DELAY for VDDIO stable*/
 	vTaskDelay(POWERON_VDDIO_DELAY);
-	str_gpio_restore();
+	return 0;
 }
 
-void str_power_off(int shutdown_flag)
+u32 str_power_off(int shutdown_flag)
 {
 	int ret;
 
-	str_gpio_backup();
-
-	printf("poweroff 5v\n");
+	printf("poweroff\n");
 	printf("0x%x\n", REG32(AO_GPIO_TEST_N));
 
 	REG32(AO_GPIO_TEST_N) = (REG32(AO_GPIO_TEST_N) << 1) >> 1;
@@ -177,57 +152,50 @@ void str_power_off(int shutdown_flag)
 		/***power off VDDQ/VDDCPU***/
 		ret = xGpioSetDir(GPIOD_4, GPIO_DIR_OUT);
 		if (ret < 0) {
-			printf("VDDCPU/VDDQ set gpio dir fail\n");
-			return;
+			return PWR_ERROR_VDDQ;
 		}
 
 		ret = xGpioSetValue(GPIOD_4, GPIO_LEVEL_LOW);
 		if (ret < 0) {
-			printf("VDDCPU/VDDQ set gpio val fail\n");
-			return;
+			return PWR_ERROR_VDDQ;
 		}
 	}
 
 	/***power off vcc3.3***/
 	ret = xGpioSetDir(GPIOD_10, GPIO_DIR_OUT);
 	if (ret < 0) {
-		printf("vcc3.3 set gpio dir fail\n");
-		return;
+		return PWR_ERROR_VCC3V3;
 	}
 
 	if (get_ETHWol_flag() == 0) {
 		ret = xGpioSetValue(GPIOD_10, GPIO_LEVEL_LOW);
 		if (ret < 0) {
-			printf("vcc3.3 set gpio val fail\n");
-			return;
+			return PWR_ERROR_VCC3V3;
 		}
 	}
 
 	/***set vdd_cpu val***/
 	vdd_cpu = vPwmMesongetvoltage(VDDCPU_VOLT);
 	if (vdd_cpu < 0) {
-		printf("vdd_CPU pwm get fail\n");
-		return;
+		return PWR_ERROR_VDDCPU;
 	}
 
 	ret = vPwmMesonsetvoltage(VDDCPU_VOLT, 700);
 	if (ret < 0) {
-		printf("vdd_CPU pwm set fail\n");
-		return;
+		return PWR_ERROR_VDDCPU;
 	}
 
 	/***set vdd_ee val***/
 	vdd_ee = vPwmMesongetvoltage(VDDEE_VOLT);
 	if (vdd_ee < 0) {
-		printf("vdd_EE pwm get fail\n");
-		return;
+		return PWR_ERROR_VDDEE;
 	}
 
 	ret = vPwmMesonsetvoltage(VDDEE_VOLT, 770);
 	if (ret < 0) {
-		printf("vdd_EE pwm set fail\n");
-		return;
+		return PWR_ERROR_VDDEE;
 	}
 
 	//REG32( ((0x0000 << 2) + 0xff638c00)) = 0;
+	return 0;
 }

@@ -25,8 +25,8 @@
 #include "mailbox-api.h"
 #include "stick_mem.h"
 
-
 #include "hdmi_cec.h"
+#include "suspend_err.h"
 static TaskHandle_t cecTask;
 
 #define VDDCPU_A55_GPIO	GPIO_TEST_N
@@ -108,7 +108,7 @@ void str_hw_disable(void)
 	vRestoreGpioIrqReg();
 }
 
-void str_power_on(int shutdown_flag)
+u32 str_power_on(int shutdown_flag)
 {
 	int ret;
 
@@ -117,23 +117,22 @@ void str_power_on(int shutdown_flag)
 	/***power on A55 vdd_cpu***/
 	ret = xGpioSetDir(VDDCPU_A55_GPIO, GPIO_DIR_OUT);
 	if (ret < 0) {
-		printf("vdd_cpu set gpio dir fail\n");
-		return;
+		return PWR_ERROR_VDDCPU;
 	}
 
 	ret = xGpioSetValue(VDDCPU_A55_GPIO, GPIO_LEVEL_HIGH);
 	if (ret < 0) {
-		printf("vdd_cpu set gpio val fail\n");
-		return;
+		return PWR_ERROR_VDDCPU;
 	}
 
 	/*Wait POWERON_VDDCPU_DELAY for VDDCPU statable*/
 	vTaskDelay(POWERON_VDDCPU_DELAY);
 
-	printf("vdd_cpu on\n");
+	printf("vddcpu on\n");
+	return 0;
 }
 
-void str_power_off(int shutdown_flag)
+u32 str_power_off(int shutdown_flag)
 {
 	int ret;
 
@@ -142,15 +141,14 @@ void str_power_off(int shutdown_flag)
 	/***power off A55 vdd_cpu***/
 	ret = xGpioSetDir(VDDCPU_A55_GPIO, GPIO_DIR_OUT);
 	if (ret < 0) {
-		printf("vdd_cpu set gpio dir fail\n");
-		return;
+		return PWR_ERROR_VDDCPU;
 	}
 
 	ret = xGpioSetValue(VDDCPU_A55_GPIO, GPIO_LEVEL_LOW);
 	if (ret < 0) {
-		printf("vdd_cpu set gpio val fail\n");
-		return;
+		return PWR_ERROR_VDDCPU;
 	}
 
-	printf("Power down done.\n");
+	printf("Power down\n");
+	return 0;
 }

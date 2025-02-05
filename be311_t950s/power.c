@@ -18,6 +18,7 @@
 #include "keypad.h"
 #include "hdmi_cec.h"
 #include "power.h"
+#include "suspend_err.h"
 
 static TaskHandle_t cecTask;
 static int vdd_ee;
@@ -75,46 +76,25 @@ void str_hw_disable(void)
 	vRestoreGpioIrqReg();
 }
 
-static void str_gpio_backup(void)
-{
-	//TODO:
-
-	//Example:
-	//if (xBankStateBackup("A"))
-	//	printf("xBankStateBackup fail\n");
-}
-
-static void str_gpio_restore(void)
-{
-	//TODO:
-
-	//Example:
-	//if (xBankStateRestore("A"))
-	//	printf("xBankStateRestore fail\n");
-}
-
-void str_power_on(int shutdown_flag)
+u32 str_power_on(int shutdown_flag)
 {
 	int ret;
 
 	/***set vdd_ee val***/
 	ret = vPwmMesonsetvoltage(VDDEE_VOLT, vdd_ee);
 	if (ret < 0) {
-		printf("vdd_EE pwm set fail\n");
-		return;
+		return PWR_ERROR_VDDEE;
 	}
 
 	/***power on vcc3.3/VDDCPU***/
 	ret = xGpioSetDir(GPIOAO_2, GPIO_DIR_OUT);
 	if (ret < 0) {
-		printf("vcc3.3 set gpio dir fail\n");
-		return;
+		return PWR_ERROR_VDDCPU;
 	}
 
 	ret = xGpioSetValue(GPIOAO_2, GPIO_LEVEL_HIGH);
 	if (ret < 0) {
-		printf("vcc3.3 set gpio val fail\n");
-		return;
+		return PWR_ERROR_VDDCPU;
 	}
 
 	if (shutdown_flag) {
@@ -127,38 +107,32 @@ void str_power_on(int shutdown_flag)
 	/***power on 5v***/
 	ret = xGpioSetDir(GPIOAO_10, GPIO_DIR_OUT);
 	if (ret < 0) {
-		printf("VCC5V set gpio dir fail\n");
-		return;
+		return PWR_ERROR_VCC5V;
 	}
 
 	ret = xGpioSetValue(GPIOAO_10, GPIO_LEVEL_HIGH);
 	if (ret < 0) {
-		printf("VCC5V set gpio val fail\n");
-		return;
+		return PWR_ERROR_VCC5V;
 	}
 
 	/*Wait POWERON_VDDIO_DELAY for VDDIO stable*/
 	vTaskDelay(POWERON_VDDIO_DELAY);
-	str_gpio_restore();
+	return 0;
 }
 
-void str_power_off(int shutdown_flag)
+u32 str_power_off(int shutdown_flag)
 {
 	int ret;
-
-	str_gpio_backup();
 
 	printf("poweroff 5v\n");
 	ret = xGpioSetDir(GPIOAO_10, GPIO_DIR_OUT);
 	if (ret < 0) {
-		printf("VCC5V set gpio dir fail\n");
-		return;
+		return PWR_ERROR_VCC5V;
 	}
 
 	ret = xGpioSetValue(GPIOAO_10, GPIO_LEVEL_LOW);
 	if (ret < 0) {
-		printf("VCC5V set gpio val fail\n");
-		return;
+		return PWR_ERROR_VCC5V;
 	}
 
 	printf("0x%x\n", REG32(AO_GPIO_TEST_N));
@@ -171,28 +145,25 @@ void str_power_off(int shutdown_flag)
 	/***power off vcc3.3/VDDCPU***/
 	ret = xGpioSetDir(GPIOAO_2, GPIO_DIR_OUT);
 	if (ret < 0) {
-		printf("vcc3.3 set gpio dir fail\n");
-		return;
+		return PWR_ERROR_VDDCPU;
 	}
 
 	ret = xGpioSetValue(GPIOAO_2, GPIO_LEVEL_LOW);
 	if (ret < 0) {
-		printf("vcc3.3 set gpio val fail\n");
-		return;
+		return PWR_ERROR_VDDCPU;
 	}
 
 	/***set vdd_ee val***/
 	vdd_ee = vPwmMesongetvoltage(VDDEE_VOLT);
 	if (vdd_ee < 0) {
-		printf("vdd_EE pwm get fail\n");
-		return;
+		return PWR_ERROR_VDDEE;
 	}
 
 	ret = vPwmMesonsetvoltage(VDDEE_VOLT, 860);
 	if (ret < 0) {
-		printf("vdd_EE pwm set fail\n");
-		return;
+		return PWR_ERROR_VDDEE;
 	}
 
 	//REG32( ((0x0000 << 2) + 0xff638c00)) = 0;
+	return 0;
 }

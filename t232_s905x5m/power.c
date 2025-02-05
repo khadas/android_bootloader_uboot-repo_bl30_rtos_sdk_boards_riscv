@@ -24,8 +24,8 @@
 #include "power.h"
 #include "mailbox-api.h"
 
-
 #include "hdmi_cec.h"
+#include "suspend_err.h"
 static TaskHandle_t cecTask;
 
 #define VCC5V_GPIO	GPIOC_7
@@ -129,7 +129,7 @@ void str_hw_disable(void)
 	vRestoreGpioIrqReg();
 }
 
-void str_power_on(int shutdown_flag)
+u32 str_power_on(int shutdown_flag)
 {
 	int ret;
 
@@ -138,14 +138,12 @@ void str_power_on(int shutdown_flag)
 	/***power on A55 vdd_cpu***/
 	ret = xGpioSetDir(VDDCPU_A55_GPIO, GPIO_DIR_OUT);
 	if (ret < 0) {
-		printf("vdd_cpu set gpio dir fail\n");
-		return;
+		return PWR_ERROR_VDDCPU;
 	}
 
 	ret = xGpioSetValue(VDDCPU_A55_GPIO, GPIO_LEVEL_HIGH);
 	if (ret < 0) {
-		printf("vdd_cpu set gpio val fail\n");
-		return;
+		return PWR_ERROR_VDDCPU;
 	}
 
 	if (shutdown_flag) {
@@ -153,14 +151,12 @@ void str_power_on(int shutdown_flag)
 		/*
 		ret = xGpioSetDir(VCC3V3_GPIO, GPIO_DIR_OUT);
 		if (ret < 0) {
-			printf("vcc_3.3v set gpio dir fail\n");
-			return;
+			return PWR_ERROR_VCC3V3;
 		}
 
 		ret = xGpioSetValue(VCC3V3_GPIO, GPIO_LEVEL_HIGH);
 		if (ret < 0) {
-			printf("vcc_3.3v gpio val fail\n");
-			return;
+			return PWR_ERROR_VCC3V3;
 		}
 		*/
 	}
@@ -168,17 +164,17 @@ void str_power_on(int shutdown_flag)
 	/***power on vcc_5v***/
 	ret = xGpioSetDir(VCC5V_GPIO, GPIO_DIR_IN);
 	if (ret < 0) {
-		printf("vcc_5v set gpio dir fail\n");
-		return;
+		return PWR_ERROR_VCC5V;
 	}
 
 	/*Wait POWERON_VDDCPU_DELAY for VDDCPU stable*/
 	vTaskDelay(POWERON_VDDCPU_DELAY);
 
-	printf("vdd_cpu on\n");
+	printf("vddcpu on\n");
+	return 0;
 }
 
-void str_power_off(int shutdown_flag)
+u32 str_power_off(int shutdown_flag)
 {
 	int ret;
 
@@ -188,42 +184,37 @@ void str_power_off(int shutdown_flag)
 	if (shutdown_flag == 1) {
 		ret = xGpioSetDir(HDMI_PW, GPIO_DIR_OUT);
 		if (ret < 0) {
-			printf("hdmi_pw set gpio dir fail\n");
-			return;
+			return PWR_ERROR_HDMI_PW;
 		}
 
 		ret = xGpioSetValue(HDMI_PW, GPIO_LEVEL_LOW);
 		if (ret < 0) {
-			printf("hdmi_pw set gpio val fail\n");
-			return;
+			return PWR_ERROR_HDMI_PW;
 		}
 	}
 
 	/***power off vcc_5v***/
 	ret = xGpioSetDir(VCC5V_GPIO, GPIO_DIR_OUT);
 	if (ret < 0) {
-		printf("vcc_5v set gpio dir fail\n");
-		return;
+		return PWR_ERROR_VCC5V;
 	}
 
 	ret = xGpioSetValue(VCC5V_GPIO, GPIO_LEVEL_LOW);
 	if (ret < 0) {
-		printf("vcc_5v gpio val fail\n");
-		return;
+		return PWR_ERROR_VCC5V;
 	}
 
 	/***power off A55 vdd_cpu***/
 	ret = xGpioSetDir(VDDCPU_A55_GPIO, GPIO_DIR_OUT);
 	if (ret < 0) {
-		printf("vdd_cpu set gpio dir fail\n");
-		return;
+		return PWR_ERROR_VDDCPU;
 	}
 
 	ret = xGpioSetValue(VDDCPU_A55_GPIO, GPIO_LEVEL_LOW);
 	if (ret < 0) {
-		printf("vdd_cpu set gpio val fail\n");
-		return;
+		return PWR_ERROR_VDDCPU;
 	}
 
-	printf("Power down done.\n");
+	printf("Power down\n");
+	return 0;
 }

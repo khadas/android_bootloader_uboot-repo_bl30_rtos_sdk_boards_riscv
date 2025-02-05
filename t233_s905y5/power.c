@@ -28,6 +28,7 @@
 #if BL30_SUSPEND_DEBUG_EN
 #include "suspend_debug_s7.h"
 #endif
+#include "suspend_err.h"
 #include "rtc.h"
 
 #include "hdmi_cec.h"
@@ -86,10 +87,10 @@ void str_hw_init(void)
 			ARRAY_SIZE(prvPowerKeyList), vIRHandler);
 #if BL30_SUSPEND_DEBUG_EN
 	else
-		printf("skiped IR wakeup function\n");
+		printf("skip IR wakeup\n");
 
 	if (IS_EN(BL30_RTC_WAKEUP_MASK)) {
-		printf("skiped RTC wakeup function\n");
+		printf("skip RTC wakeup\n");
 		alarm_clr();
 	}
 #endif
@@ -106,7 +107,7 @@ void str_hw_init(void)
 		vKeyPadInit();
 #if BL30_SUSPEND_DEBUG_EN
 	else
-		printf("skiped SARADC wakeup function\n");
+		printf("skip SARADC wakeup\n");
 #endif
 
 #if CONFIG_WIFI_BT_WAKE
@@ -149,7 +150,7 @@ void str_hw_disable(void)
 #endif
 }
 
-void str_power_on(int shutdown_flag)
+u32 str_power_on(int shutdown_flag)
 {
 	int ret;
 
@@ -162,27 +163,24 @@ void str_power_on(int shutdown_flag)
 		/***power on A55 vdd_cpu***/
 		ret = xGpioSetDir(VDDCPU_A55_GPIO, GPIO_DIR_OUT);
 		if (ret < 0) {
-			printf("vdd_cpu set gpio dir fail\n");
-			return;
+			return PWR_ERROR_VDDCPU;
 		}
 
 		ret = xGpioSetValue(VDDCPU_A55_GPIO, GPIO_LEVEL_HIGH);
 		if (ret < 0) {
-			printf("vdd_cpu set gpio val fail\n");
-			return;
+			return PWR_ERROR_VDDCPU;
 		}
 
 		/***power on vcc_5v***/
 		ret = xGpioSetDir(VCC5V_GPIO, GPIO_DIR_IN);
 		if (ret < 0) {
-			printf("vcc_5v set gpio dir fail\n");
-			return;
+			return PWR_ERROR_VCC5V;
 		}
 
 		/*Wait POWERON_VDDCPU_DELAY for VDDCPU statable*/
 		vTaskDelay(POWERON_VDDCPU_DELAY);
 
-		printf("vdd_cpu on\n");
+		printf("vddcpu on\n");
 #if BL30_SUSPEND_DEBUG_EN
 	}
 
@@ -190,9 +188,10 @@ void str_power_on(int shutdown_flag)
 	dump_cpu_fsm_regs();
 	exit_func_print();
 #endif
+	return 0;
 }
 
-void str_power_off(int shutdown_flag)
+u32 str_power_off(int shutdown_flag)
 {
 	int ret;
 
@@ -205,48 +204,43 @@ void str_power_off(int shutdown_flag)
 		if (shutdown_flag == 1) {
 			ret = xGpioSetDir(HDMI_PW, GPIO_DIR_OUT);
 			if (ret < 0) {
-				printf("hdmi_pw set gpio dir fail\n");
-				return;
+				return PWR_ERROR_HDMI_PW;
 			}
 
 			ret = xGpioSetValue(HDMI_PW, GPIO_LEVEL_LOW);
 			if (ret < 0) {
-				printf("hdmi_pw set gpio val fail\n");
-				return;
+				return PWR_ERROR_HDMI_PW;
 			}
 		}
 
 		/***power off vcc_5v***/
 		ret = xGpioSetDir(VCC5V_GPIO, GPIO_DIR_OUT);
 		if (ret < 0) {
-			printf("vcc_5v set gpio dir fail\n");
-			return;
+			return PWR_ERROR_VCC5V;
 		}
 
 		ret = xGpioSetValue(VCC5V_GPIO, GPIO_LEVEL_LOW);
 		if (ret < 0) {
-			printf("vcc_5v gpio val fail\n");
-			return;
+			return PWR_ERROR_VCC5V;
 		}
 
 		/***power off A55 vdd_cpu***/
 		ret = xGpioSetDir(VDDCPU_A55_GPIO, GPIO_DIR_OUT);
 		if (ret < 0) {
-			printf("vdd_cpu set gpio dir fail\n");
-			return;
+			return PWR_ERROR_VDDCPU;
 		}
 
 		ret = xGpioSetValue(VDDCPU_A55_GPIO, GPIO_LEVEL_LOW);
 		if (ret < 0) {
-			printf("vdd_cpu set gpio val fail\n");
-			return;
+			return PWR_ERROR_VDDCPU;
 		}
 
-		printf("Power down done.\n");
+		printf("Power down\n");
 #if BL30_SUSPEND_DEBUG_EN
 	} else
-		printf("skiped power switch\n");
+		printf("skip power switch\n");
 	show_pwm_regs();
 	exit_func_print();
 #endif
+	return 0;
 }

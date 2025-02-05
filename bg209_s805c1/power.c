@@ -23,8 +23,8 @@
 #include "power.h"
 #include "mailbox-api.h"
 
-
 #include "hdmi_cec.h"
+#include "suspend_err.h"
 static TaskHandle_t cecTask;
 
 static int vdd_ee;
@@ -95,7 +95,7 @@ void str_hw_disable(void)
 
 #define DVB_PWR_EN_GPIO	GPIO_TEST_N
 #define VCC5V_GPIO	GPIOZ_6
-void str_power_on(int shutdown_flag)
+u32 str_power_on(int shutdown_flag)
 {
 	int ret;
 
@@ -104,41 +104,37 @@ void str_power_on(int shutdown_flag)
 	/***set vdd_ee val***/
 	ret = vPwmMesonsetvoltage(VDDEE_VOLT, vdd_ee);
 	if (ret < 0) {
-		printf("VDD_EE pwm set fail\n");
-		return;
+		return PWR_ERROR_VDDEE;
 	}
 	/***power on vcc3.3v en***/
 	ret = xGpioSetDir(DVB_PWR_EN_GPIO, GPIO_DIR_OUT);
 	if (ret < 0) {
-		printf("vcc3.3v en pin set gpio dir fail\n");
-		return;
+		return PWR_ERROR_VCC3V3;
 	}
 
 	ret = xGpioSetValue(DVB_PWR_EN_GPIO, GPIO_LEVEL_LOW);
 	if (ret < 0) {
-		printf("DVB_PWR en pin gpio val fail\n");
-		return;
+		return PWR_ERROR_VCC3V3;
 	}
 
 	/***power on vcc_5v***/
 	ret = xGpioSetDir(VCC5V_GPIO, GPIO_DIR_OUT);
 	if (ret < 0) {
-		printf("vcc_5v set gpio dir fail\n");
-		return;
+		return PWR_ERROR_VCC5V;
 	}
 
 	ret = xGpioSetValue(VCC5V_GPIO, GPIO_LEVEL_HIGH);
 	if (ret < 0) {
-		printf("vcc_5v gpio val fail\n");
-		return;
+		return PWR_ERROR_VCC5V;
 	}
 	/*Wait POWERON_VDDCPU_DELAY for VDDCPU stable*/
 	vTaskDelay(POWERON_VDDCPU_DELAY);
 
-	printf("vdd_cpu on\n");
+	printf("vddcpu on\n");
+	return 0;
 }
 
-void str_power_off(int shutdown_flag)
+u32 str_power_off(int shutdown_flag)
 {
 	int ret;
 
@@ -147,38 +143,33 @@ void str_power_off(int shutdown_flag)
 	/***power off vcc_5v***/
 	ret = xGpioSetDir(VCC5V_GPIO, GPIO_DIR_OUT);
 	if (ret < 0) {
-		printf("vcc_5v set gpio dir fail\n");
-		return;
+		return PWR_ERROR_VCC5V;
 	}
 
 	ret = xGpioSetValue(VCC5V_GPIO, GPIO_LEVEL_LOW);
 	if (ret < 0) {
-		printf("vcc_5v gpio val fail\n");
-		return;
+		return PWR_ERROR_VCC5V;
 	}
 	/***power off vcc3.3v en***/
 	ret = xGpioSetDir(DVB_PWR_EN_GPIO, GPIO_DIR_OUT);
 	if (ret < 0) {
-		printf("vcc3.3v en pin set gpio dir fail\n");
-		return;
+		return PWR_ERROR_VCC3V3;
 	}
 	ret = xGpioSetValue(DVB_PWR_EN_GPIO, GPIO_LEVEL_HIGH);
 	if (ret < 0) {
-		printf("vcc3.3v en pin gpio val fail\n");
-		return;
+		return PWR_ERROR_VCC3V3;
 	}
 	/***set vdd_ee val***/
 	vdd_ee = vPwmMesongetvoltage(VDDEE_VOLT);
 	if (vdd_ee < 0) {
-		printf("vdd_EE pwm get fail\n");
-		return;
+		return PWR_ERROR_VDDEE;
 	}
 
 	ret = vPwmMesonsetvoltage(VDDEE_VOLT, 869);
 	if (ret < 0) {
-		printf("vdd_EE pwm set fail\n");
-		return;
+		return PWR_ERROR_VDDEE;
 	}
 
-	printf("Power down done.\n");
+	printf("Power down\n");
+	return 0;
 }

@@ -27,6 +27,7 @@
 #if BL30_SUSPEND_DEBUG_EN
 #include "suspend_debug_s6.h"
 #endif
+#include "suspend_err.h"
 #include "rtc.h"
 #include "board_common.h"
 #include "stick_mem.h"
@@ -90,10 +91,10 @@ void str_hw_init(void)
 			ARRAY_SIZE(prvPowerKeyList), vIRHandler);
 #if BL30_SUSPEND_DEBUG_EN
 	else
-		printf("skiped IR wakeup function\n");
+		printf("skip IR wakeup\n");
 
 	if (IS_EN(BL30_RTC_WAKEUP_MASK)) {
-		printf("skiped RTC wakeup function\n");
+		printf("skip RTC wakeup\n");
 		alarm_clr();
 	}
 #endif
@@ -110,7 +111,7 @@ void str_hw_init(void)
 		vKeyPadInit();
 #if BL30_SUSPEND_DEBUG_EN
 	else
-		printf("skiped SARADC wakeup function\n");
+		printf("skip SARADC wakeup\n");
 #endif
 
 #if CONFIG_WIFI_BT_WAKE
@@ -120,7 +121,7 @@ void str_hw_init(void)
 		wifi_bt_wakeup_init();
 #if BL30_SUSPEND_DEBUG_EN
 	else
-		printf("skiped BT wakeup function\n");
+		printf("skip BT wakeup\n");
 #endif
 #endif //CONFIG_WIFI_BT_WAKE
 
@@ -168,7 +169,7 @@ void str_hw_disable(void)
 
 #define STEP_VOL	30  // 30mV steps
 
-static int __vddee_and_vddddr_ctrl(int *cur_vol, int target)
+static u32 __vddee_and_vddddr_ctrl(int *cur_vol, int target)
 {
 	int ret;
 	int ee_vol, ddr_vol;
@@ -177,20 +178,16 @@ static int __vddee_and_vddddr_ctrl(int *cur_vol, int target)
 	/* 1. If VDD_DDR does not exist, only set the vol of vddee */
 	ee_vol = vPwmMesongetvoltage(VDDEE_VOLT);
 	if (ee_vol < 0) {
-		printf("vdd_EE pwm get fail\n");
 		*cur_vol = 0;
-		return -1;
+		return PWR_ERROR_VDDEE;
 	}
 	*cur_vol = ee_vol;
 
 	ddr_vol = vPwmMesongetvoltage(VDDDDR_VOLT);
 	if (ddr_vol < 0) {
-		printf("VDD DDR pwm get fail\n");
-		printf("Only set the vddee.\n");
 		ret = vPwmMesonsetvoltage(VDDEE_VOLT, target);
 		if (ret < 0) {
-			printf("vdd_EE pwm set fail\n");
-			return -1;
+			return PWR_ERROR_DDR_EN + PWR_ERROR_VDDEE;
 		}
 		goto DONE;
 	}
@@ -209,14 +206,12 @@ static int __vddee_and_vddddr_ctrl(int *cur_vol, int target)
 
 		ret = vPwmMesonsetvoltage(VDDEE_VOLT, ee_vol);
 		if (ret < 0) {
-			printf("vdd_EE pwm set fail\n");
-			return -1;
+			return PWR_ERROR_VDDEE + PWR_ERROR_FLAG_STEP;
 		}
 
 		ret = vPwmMesonsetvoltage(VDDDDR_VOLT, ee_vol);
 		if (ret < 0) {
-			printf("vdd_DDR pwm set fail\n");
-			return -1;
+			return PWR_ERROR_DDR_EN + PWR_ERROR_FLAG_STEP;
 		}
 //		printf("ee&ddr cur vol [%d], target vol [%d]\n", ee_vol, target);
 //		vTaskDelay(pdMS_TO_TICKS(3000));
@@ -229,7 +224,7 @@ DONE:
 static int vdd_ee;
 #define VDDEE_STR_VOLT	710 // 710mv for tsmc 6nm
 
-static int vddee_and_vddddr_ctrl(int is_suspend)
+static u32 vddee_and_vddddr_ctrl(int is_suspend)
 {
 	if (is_suspend)
 		return __vddee_and_vddddr_ctrl(&vdd_ee, VDDEE_STR_VOLT);
@@ -237,10 +232,9 @@ static int vddee_and_vddddr_ctrl(int is_suspend)
 		return __vddee_and_vddddr_ctrl(&vdd_ee, vdd_ee);
 }
 
-void str_power_on(int shutdown_flag)
+u32 str_power_on(int shutdown_flag)
 {
-	int ret;
-
+	u32 ret = 0;
 	(void)shutdown_flag;
 #if BL30_SUSPEND_DEBUG_EN
 	enter_func_print();
@@ -248,7 +242,7 @@ void str_power_on(int shutdown_flag)
 #endif
 		VDDCPU_on();
 
-		vddee_and_vddddr_ctrl(0);
+		ret = vddee_and_vddddr_ctrl(0);
 
 		VCC3V3_CARD_on();
 		VCC3V3_CSI_DVB_on();
@@ -256,14 +250,14 @@ void str_power_on(int shutdown_flag)
 		VCC_5V_USB_on();
 
 		if (exeth_wol_n_flag) {
-			printf("exeth power on\n");
+			printf("exeth p on\n");
 			ETH_RESET_on();
 		}
 
 		/*Wait POWERON_VDDCPU_DELAY for VDDCPU stable*/
 		vTaskDelay(POWERON_VDDCPU_DELAY);
 
-		printf("vdd_cpu on\n");
+		printf("vddcpu on\n");
 #if BL30_SUSPEND_DEBUG_EN
 	}
 	/* size over load */
@@ -271,12 +265,12 @@ void str_power_on(int shutdown_flag)
 	show_pwm_regs();
 	exit_func_print();
 #endif
+	return ret;
 }
 
-void str_power_off(int shutdown_flag)
+u32 str_power_off(int shutdown_flag)
 {
-	int ret;
-
+	u32 ret = 0;
 	(void)shutdown_flag;
 #if BL30_SUSPEND_DEBUG_EN
 	enter_func_print();
@@ -295,17 +289,18 @@ void str_power_off(int shutdown_flag)
 		if (shutdown_flag)
 			VCC_5V_HDMI_off();
 
-		vddee_and_vddddr_ctrl(1);
+		ret = vddee_and_vddddr_ctrl(1);
 
 		/***power off A510 vdd_cpu***/
 		VDDCPU_off();
 
-		printf("Power down done.\n");
+		printf("Power down\n");
 #if BL30_SUSPEND_DEBUG_EN
 	} else
-		printf("skiped power switch...\n");
+		printf("skip power switch\n");
 	dump_cpu_fsm_regs();
 	show_pwm_regs();
 	exit_func_print();
 #endif
+	return ret;
 }

@@ -31,6 +31,7 @@
 #if BL30_SUSPEND_DEBUG_EN
 #include "suspend_debug_t5m.h"
 #endif
+#include "suspend_err.h"
 #define CONFIG_HDMIRX_PLUGIN_WAKEUP
 
 static TaskHandle_t cecTask;
@@ -86,10 +87,10 @@ void str_hw_init(void)
 			ARRAY_SIZE(prvPowerKeyList), vIRHandler);
 #if BL30_SUSPEND_DEBUG_EN
 	else
-		printf("skiped IR wakeup function\n");
+		printf("skip IR wakeup\n");
 
 	if (IS_EN(BL30_RTC_WAKEUP_MASK)) {
-		printf("skiped RTC wakeup function\n");
+		printf("skip RTC wakeup\n");
 		alarm_clr();
 	}
 #endif
@@ -106,7 +107,7 @@ void str_hw_init(void)
 		vKeyPadInit();
 #if BL30_SUSPEND_DEBUG_EN
 	else
-		printf("skiped SARADC wakeup function\n");
+		printf("skip SARADC wakeup\n");
 #endif
 	vGpioIRQInit();
 
@@ -117,7 +118,7 @@ void str_hw_init(void)
 		wifi_bt_wakeup_init();
 #if BL30_SUSPEND_DEBUG_EN
 	else
-		printf("skiped BT wakeup function\n");
+		printf("skip BT wakeup\n");
 #endif
 #endif //CONFIG_WIFI_BT_WAKE
 
@@ -171,25 +172,7 @@ void str_hw_disable(void)
 #endif
 }
 
-static void str_gpio_backup(void)
-{
-	//TODO:
-
-	//Example:
-	//if (xBankStateBackup("A"))
-	//	printf("xBankStateBackup fail\n");
-}
-
-static void str_gpio_restore(void)
-{
-	//TODO:
-
-	//Example:
-	//if (xBankStateRestore("A"))
-	//	printf("xBankStateRestore fail\n");
-}
-
-void str_power_on(int shutdown_flag)
+u32 str_power_on(int shutdown_flag)
 {
 	int ret;
 
@@ -203,8 +186,7 @@ void str_power_on(int shutdown_flag)
 		/***restore vdd_ee val***/
 		ret = vPwmMesonsetvoltage(VDDEE_VOLT, vdd_ee);
 		if (ret < 0) {
-			printf("VDD_EE pwm set fail\n");
-			return;
+			return PWR_ERROR_VDDEE;
 		}
 		/* set GPIOE_1 pinmux to pwm */
 		xPinmuxSet(GPIOE_1, PIN_FUNC1);
@@ -215,21 +197,18 @@ void str_power_on(int shutdown_flag)
 		/***set vdd_cpu val***/
 		ret = vPwmMesonsetvoltage(VDDCPU_VOLT, vdd_cpu);
 		if (ret < 0) {
-			printf("VDD_CPU pwm set fail\n");
-			return;
+			return PWR_ERROR_VDDCPU;
 		}
 
 		/***power on vdd_cpu***/
 		ret = xGpioSetDir(GPIOD_14, GPIO_DIR_OUT);
 		if (ret < 0) {
-			printf("vdd_cpu set gpio dir fail\n");
-			return;
+			return PWR_ERROR_VDDCPU;
 		}
 
 		ret = xGpioSetValue(GPIOD_14, GPIO_LEVEL_HIGH);
 		if (ret < 0) {
-			printf("vdd_cpu set gpio val fail\n");
-			return;
+			return PWR_ERROR_VDDCPU;
 		}
 
 		if (shutdown_flag) {
@@ -250,34 +229,29 @@ void str_power_on(int shutdown_flag)
 		/***power on vcc_3v3***/
 		ret = xGpioSetDir(GPIOD_10, GPIO_DIR_OUT);
 		if (ret < 0) {
-			printf("vcc_3.3v set gpio dir fail\n");
-			return;
+			return PWR_ERROR_VCC3V3;
 		}
 
 		ret = xGpioSetValue(GPIOD_10, GPIO_LEVEL_HIGH);
 		if (ret < 0) {
-			printf("vcc_3.3v gpio val fail\n");
-			return;
+			return PWR_ERROR_VCC3V3;
 		}
 
 		/***power on vcc_5v***/
 		ret = xGpioSetDir(GPIO_TEST_N, GPIO_DIR_OUT);
 		if (ret < 0) {
-			printf("vcc_5v set gpio dir fail\n");
-			return;
+			return PWR_ERROR_VCC5V;
 		}
 
 		ret = xGpioSetValue(GPIO_TEST_N, GPIO_LEVEL_HIGH);
 		if (ret < 0) {
-			printf("vcc_5v gpio val fail\n");
-			return;
+			return PWR_ERROR_VCC5V;
 		}
 
 		/*Wait POWERON_VDDCPU_DELAY for VDDCPU stable*/
 		vTaskDelay(POWERON_VDDCPU_DELAY);
 
-		printf("vdd_cpu on\n");
-		str_gpio_restore();
+		printf("vddcpu on\n");
 #if BL30_SUSPEND_DEBUG_EN
 	}
 
@@ -286,13 +260,12 @@ void str_power_on(int shutdown_flag)
 	show_pwm_regs();
 	exit_func_print();
 #endif
+	return 0;
 }
 
-void str_power_off(int shutdown_flag)
+u32 str_power_off(int shutdown_flag)
 {
 	int ret;
-
-	str_gpio_backup();
 
 	(void)shutdown_flag;
 #if BL30_SUSPEND_DEBUG_EN
@@ -302,14 +275,12 @@ void str_power_off(int shutdown_flag)
 		/***power off vcc_5v***/
 		ret = xGpioSetDir(GPIO_TEST_N, GPIO_DIR_OUT);
 		if (ret < 0) {
-			printf("vcc_5v set gpio dir fail\n");
-			return;
+			return PWR_ERROR_VCC5V;
 		}
 
 		ret = xGpioSetValue(GPIO_TEST_N, GPIO_LEVEL_LOW);
 		if (ret < 0) {
-			printf("vcc_5v gpio val fail\n");
-			return;
+			return PWR_ERROR_VCC5V;
 		}
 
 		if (shutdown_flag) {
@@ -330,34 +301,28 @@ void str_power_off(int shutdown_flag)
 		/***power off vcc_3v3***/
 		ret = xGpioSetDir(GPIOD_10, GPIO_DIR_OUT);
 		if (ret < 0) {
-			printf("vcc_3.3v set gpio dir fail\n");
-			return;
+			return PWR_ERROR_VCC3V3;
 		}
 
 		ret = xGpioSetValue(GPIOD_10, GPIO_LEVEL_LOW);
 		if (ret < 0) {
-			printf("vcc_3.3v gpio val fail\n");
-			return;
+			return PWR_ERROR_VCC3V3;
 		}
 
 		/***set vdd_cpu val***/
 		vdd_cpu = vPwmMesongetvoltage(VDDCPU_VOLT);
-		if (vdd_ee < 0) {
-			printf("VDD_CPU pwm get fail\n");
-			return;
-		}
+		if (vdd_cpu < 0)
+			return PWR_ERROR_VDDEE;
 
 		/***power off vdd_cpu***/
 		ret = xGpioSetDir(GPIOD_14, GPIO_DIR_OUT);
 		if (ret < 0) {
-			printf("vdd_cpu set gpio dir fail\n");
-			return;
+			return PWR_ERROR_VDDCPU;
 		}
 
 		ret = xGpioSetValue(GPIOD_14, GPIO_LEVEL_LOW);
 		if (ret < 0) {
-			printf("vdd_cpu set gpio val fail\n");
-			return;
+			return PWR_ERROR_VDDCPU;
 		}
 
 		/* set GPIOE_1 pinmux to gpio */
@@ -366,8 +331,7 @@ void str_power_off(int shutdown_flag)
 		/***set vddcpu pwm to input***/
 		ret = xGpioSetDir(GPIOE_1, GPIO_DIR_IN);
 		if (ret < 0) {
-			printf("GPIOE_1 set gpio dir fail\n");
-			return;
+			return PWR_ERROR_VDDCPU;
 		}
 
 		/*disable PWM CLK*/
@@ -379,36 +343,34 @@ void str_power_off(int shutdown_flag)
 		/***set vdd_ee val***/
 		vdd_ee = vPwmMesongetvoltage(VDDEE_VOLT);
 		if (vdd_ee < 0) {
-			printf("vdd_EE pwm get fail\n");
-			return;
+			return PWR_ERROR_VDDEE;
 		}
 
 		ret = vPwmMesonsetvoltage(VDDEE_VOLT, 770);
 		if (ret < 0) {
-			printf("vdd_EE pwm set fail\n");
-			return;
+			return PWR_ERROR_VDDEE;
 		}
 
-		printf("vdd_cpu off\n");
+		printf("vddcpu off\n");
 #if BL30_SUSPEND_DEBUG_EN
 	} else
-		printf("skiped power switch...\n");
+		printf("skip power switch\n");
 	dump_cpu_fsm_regs();
 	show_pwm_regs();
 	exit_func_print();
 #endif
-	str_gpio_restore();
+	return 0;
 }
 
 static int platform_power_begin(void)
 {
-	logi("%s, power off\n", __func__);
+	logi("frz-pwr off\n");
 	return 0;
 }
 
 static int platform_power_end(void)
 {
-	logi("%s, power on\n", __func__);
+	logi("frz-pwr on\n");
 	return 0;
 }
 
@@ -421,3 +383,4 @@ void platform_power_interface_register(void)
 {
 	set_platform_power_ops(&ops);
 }
+

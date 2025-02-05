@@ -27,6 +27,7 @@
 #if BL30_SUSPEND_DEBUG_EN
 #include "suspend_debug_s6.h"
 #endif
+#include "suspend_err.h"
 #include "rtc.h"
 #include "board_common.h"
 #include "stick_mem.h"
@@ -92,10 +93,10 @@ void str_hw_init(void)
 			ARRAY_SIZE(prvPowerKeyList), vIRHandler);
 #if BL30_SUSPEND_DEBUG_EN
 	else
-		printf("skiped IR wakeup function\n");
+		printf("skip IR wakeup\n");
 
 	if (IS_EN(BL30_RTC_WAKEUP_MASK)) {
-		printf("skiped RTC wakeup function\n");
+		printf("skip RTC wakeup\n");
 		alarm_clr();
 	}
 #endif
@@ -112,7 +113,7 @@ void str_hw_init(void)
 		vKeyPadInit();
 #if BL30_SUSPEND_DEBUG_EN
 	else
-		printf("skiped SARADC wakeup function\n");
+		printf("skip SARADC wakeup\n");
 #endif
 
 #if CONFIG_WIFI_BT_WAKE
@@ -122,7 +123,7 @@ void str_hw_init(void)
 		wifi_bt_wakeup_init();
 #if BL30_SUSPEND_DEBUG_EN
 	else
-		printf("skiped BT wakeup function\n");
+		printf("skip BT wakeup\n");
 #endif
 #endif //CONFIG_WIFI_BT_WAKE
 
@@ -168,7 +169,7 @@ void str_hw_disable(void)
 #endif
 }
 
-void str_power_on(int shutdown_flag)
+u32 str_power_on(int shutdown_flag)
 {
 	int ret;
 
@@ -182,8 +183,7 @@ void str_power_on(int shutdown_flag)
 		/***set vdd_ee val***/
 		ret = vPwmMesonsetvoltage(VDDEE_VOLT, vdd_ee);
 		if (ret < 0) {
-			printf("VDD_EE pwm set fail\n");
-			return;
+			return PWR_ERROR_VDDEE;
 		}
 
 		VCC3V3_CSI_DVB_on();
@@ -193,7 +193,7 @@ void str_power_on(int shutdown_flag)
 		/*Wait POWERON_VDDCPU_DELAY for VDDCPU stable*/
 		vTaskDelay(POWERON_VDDCPU_DELAY);
 
-		printf("vdd_cpu on\n");
+		printf("vddcpu on\n");
 #if BL30_SUSPEND_DEBUG_EN
 	}
 	/* size over load */
@@ -201,9 +201,10 @@ void str_power_on(int shutdown_flag)
 	show_pwm_regs();
 	exit_func_print();
 #endif
+	return 0;
 }
 
-void str_power_off(int shutdown_flag)
+u32 str_power_off(int shutdown_flag)
 {
 	int ret;
 
@@ -222,25 +223,24 @@ void str_power_off(int shutdown_flag)
 		/***set vdd_ee val***/
 		vdd_ee = vPwmMesongetvoltage(VDDEE_VOLT);
 		if (vdd_ee < 0) {
-			printf("vdd_EE pwm get fail\n");
-			return;
+			return PWR_ERROR_VDDEE;
 		}
 
 		ret = vPwmMesonsetvoltage(VDDEE_VOLT, 710);
 		if (ret < 0) {
-			printf("vdd_EE pwm set fail\n");
-			return;
+			return PWR_ERROR_VDDEE;
 		}
 
 		/***power off A510 vdd_cpu***/
 		VDDCPU_off();
 
-		printf("Power down done.\n");
+		printf("Power down\n");
 #if BL30_SUSPEND_DEBUG_EN
 	} else
-		printf("skiped power switch...\n");
+		printf("skip power switch\n");
 	dump_cpu_fsm_regs();
 	show_pwm_regs();
 	exit_func_print();
 #endif
+	return 0;
 }
