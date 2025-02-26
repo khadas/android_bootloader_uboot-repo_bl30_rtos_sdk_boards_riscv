@@ -18,7 +18,9 @@
 #include "keypad.h"
 #include "timer_source.h"
 #include "vad_suspend.h"
-#include "wakeup.h"
+#if CONFIG_WIFI_BT_WAKE
+#include "wifi_bt_wake.h"
+#endif
 #include "power.h"
 #include "mailbox-api.h"
 #include "hdmi_cec.h"
@@ -82,6 +84,18 @@ void str_hw_init(void)
 
 	vBackupAndClearGpioIrqReg();
 	vGpioIRQInit();
+
+#if CONFIG_WIFI_BT_WAKE
+#if BL30_SUSPEND_DEBUG_EN
+	if (!IS_EN(BL30_BT_WAKEUP_MASK))
+#endif
+		wifi_bt_wakeup_init();
+#if BL30_SUSPEND_DEBUG_EN
+	else
+		printf("skip BT wakeup\n");
+#endif
+#endif //CONFIG_WIFI_BT_WAKE
+
 	vKeyPadInit();
 #ifdef CONFIG_HDMIRX_PLUGIN_WAKEUP
 	if (REG32(TOP_EDID_RAM_OVR0_DATA) & 0x1)
@@ -102,6 +116,14 @@ void str_hw_disable(void)
 		vTaskDelete(cecTask);
 		cec_req_irq(0);
 	}
+
+#if CONFIG_WIFI_BT_WAKE
+#if BL30_SUSPEND_DEBUG_EN
+	if (!IS_EN(BL30_BT_WAKEUP_MASK))
+#endif
+		wifi_bt_wakeup_deinit();
+#endif //CONFIG_WIFI_BT_WAKE
+
 #ifdef CONFIG_HDMIRX_PLUGIN_WAKEUP
 	if (REG32(TOP_EDID_RAM_OVR0_DATA) & 0x1)
 		hdmirx_GpioIRQFree();

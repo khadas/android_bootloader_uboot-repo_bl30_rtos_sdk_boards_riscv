@@ -155,6 +155,7 @@ void str_hw_disable(void)
 		vTaskDelete(cecTask);
 		cec_req_irq(0);
 	}
+
 #if CONFIG_WIFI_BT_WAKE
 #if BL30_SUSPEND_DEBUG_EN
 	if (!IS_EN(BL30_BT_WAKEUP_MASK))
