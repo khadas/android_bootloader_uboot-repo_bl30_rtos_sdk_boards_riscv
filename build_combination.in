@@ -53,3 +53,4 @@ riscv t6w bs301_t963d5 aocpu
 riscv t6w bs309_t963d5 aocpu
 riscv t6w bs311_t963d5 aocpu
 riscv t6w bs319_t963d5 aocpu
+riscv t6x t6x_pxp aocpu
