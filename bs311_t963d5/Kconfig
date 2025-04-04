@@ -7,7 +7,6 @@ config BOARD_BS311_T963D5
 	select SOC_T6W
 	select LIBC_AML
 	select COMMON
-	select BRINGUP
 	select GET_VERSION
 	select UART
 	select CEC
