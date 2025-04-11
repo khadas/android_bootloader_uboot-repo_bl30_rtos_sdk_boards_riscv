@@ -24,7 +24,7 @@ config BOARD_BS301_T963D5
 	select VRTC
 	select HWSPINLOCK
 	select VERSION_FULL_INFO
-#	select HDMIRX
+	select HDMIRX
 	select PM
 	help
 	  Enable Amlogic BS301_T963D5 Board.

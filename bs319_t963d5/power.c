@@ -30,7 +30,7 @@
 #include "suspend_debug_t6w.h"
 #endif
 #include "suspend_err.h"
-// #define CONFIG_HDMIRX_PLUGIN_WAKEUP
+#define CONFIG_HDMIRX_PLUGIN_WAKEUP
 
 static TaskHandle_t cecTask;
 
