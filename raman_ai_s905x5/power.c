@@ -239,7 +239,7 @@ u32 str_power_on(int shutdown_flag)
 		VCC3V3_CSI_DVB_on();
 
 		VCC_5V_on();
-		VCC_5V_USB_on();
+		//VCC_5V_USB_on();
 
 		if (exeth_wol_n_flag) {
 			printf("exeth p on\n");
@@ -264,6 +264,7 @@ u32 str_power_off(int shutdown_flag)
 {
 	u32 ret = 0;
 	(void)shutdown_flag;
+	printf("shutdown_flag = %d\n", shutdown_flag);
 #if BL30_SUSPEND_DEBUG_EN
 	enter_func_print();
 	if (!IS_EN(BL30_SKIP_POWER_SWITCH)) {
@@ -273,7 +274,7 @@ u32 str_power_off(int shutdown_flag)
 			ETH_RESET_off();
 		}
 
-		VCC_5V_USB_off();
+		//VCC_5V_USB_off(); //enable rader vcc5v
 		VCC_5V_off();
 		VCC3V3_CSI_DVB_off();
 

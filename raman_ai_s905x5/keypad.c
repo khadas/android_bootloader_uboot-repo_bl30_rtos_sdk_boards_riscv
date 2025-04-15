@@ -43,6 +43,11 @@ static void vGpioKeyCallBack(struct xReportEvent event)
 		buf[0] = ETH_PHY_GPIO;
 		STR_Wakeup_src_Queue_Send_FromISR(buf);
 		break;
+	case GPIOA_11:
+		printf("gpioa_11 wakeup\n");
+		buf[0] = RADAR_GPIO_WAKEUP; //POWER_KEY_WAKEUP;
+		STR_Wakeup_src_Queue_Send_FromISR(buf);
+		break;
 	default:
 		break;
 	}
@@ -55,6 +60,7 @@ struct xGpioKeyInfo gpioKeyInfo[] = {
 #ifdef GPIO_ETH_WOL
 	GPIO_KEY_INFO(GPIOZ_14, HIGH, EVENT_SHORT, vGpioKeyCallBack, NULL),
 #endif
+	GPIO_KEY_INFO(GPIOA_11, LOW, EVENT_SHORT, vGpioKeyCallBack, NULL),
 };
 struct xAdcKeyInfo adcKeyInfo[] = {
 	ADC_KEY_INFO(ADC_KEY_ID_POWER, 90, SARADC_CH3, EVENT_SHORT, vAdcKeyCallBack, NULL),
