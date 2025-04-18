@@ -21,6 +21,7 @@ config BOARD_BQ209_S905D5
 	select SARADC
 	select IR
 	select ETHERNET
+	select ETHERNET_CFG
 	select VRTC
 	select VERSION_FULL_INFO
 	help

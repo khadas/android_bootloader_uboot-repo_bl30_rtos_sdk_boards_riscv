@@ -41,8 +41,6 @@ GE_GPIO_CTRL(VCC3V3_CARD, GPIOD_5, NOINVERT)
 GE_GPIO_CTRL(VCC3V3, GPIOD_6, NOINVERT)
 GE_GPIO_CTRL(VCC3V3_LCD, GPIOA_4, NOINVERT)
 GE_GPIO_CTRL(VCC3V3_CM, GPIOA_13, NOINVERT)
-GE_GPIO_CTRL(ETH_RESET, GPIOZ_15, NOINVERT)
-
 
 static struct IRPowerKey prvPowerKeyList[] = {
 	{ 0xef10fe01, IR_NORMAL }, /* ref tv pwr */
@@ -99,7 +97,7 @@ void str_hw_init(void)
 		alarm_clr();
 	}
 #endif
-	vETHInit(0);
+	vETHInit();
 
 	xTaskCreate(vCEC_task, "CECtask", configMINIMAL_STACK_SIZE,
 		    NULL, CEC_TASK_PRI, &cecTask);
@@ -252,11 +250,6 @@ u32 str_power_on(int shutdown_flag)
 		VCC_5V_on();
 		VCC_5V_USB_on();
 
-		if (exeth_wol_n_flag) {
-			printf("exeth p on\n");
-			ETH_RESET_on();
-		}
-
 		/*Wait POWERON_VDDCPU_DELAY for VDDCPU stable*/
 		vTaskDelay(POWERON_VDDCPU_DELAY);
 
@@ -279,11 +272,6 @@ u32 str_power_off(int shutdown_flag)
 	enter_func_print();
 	if (!IS_EN(BL30_SKIP_POWER_SWITCH)) {
 #endif
-		if (exeth_wol_n_flag) {
-			printf("exeth wol set\n");
-			ETH_RESET_off();
-		}
-
 		VCC_5V_USB_off();
 		VCC_5V_off();
 		VCC3V3_CM_off();

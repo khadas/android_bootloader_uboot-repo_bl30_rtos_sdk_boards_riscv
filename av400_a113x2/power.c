@@ -104,7 +104,7 @@ void str_hw_init(void)
 	}
 #endif
 
-	vETHInit(0);
+	vETHInit();
 
 	ret = xInstallRemoteMessageCallbackFeedBack(AODSPA_CHANNEL, MBX_CMD_VAD_AWE_WAKEUP,
 									xMboxVadWakeup, 0);

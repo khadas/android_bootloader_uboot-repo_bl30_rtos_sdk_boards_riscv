@@ -133,7 +133,7 @@ void str_hw_init(void)
 	}
 #endif
 
-	vETHInit(0);
+	vETHInit();
 
 	 xTaskCreate(vCEC_task, "CECtask", configMINIMAL_STACK_SIZE,
 		    NULL, CEC_TASK_PRI, &cecTask);

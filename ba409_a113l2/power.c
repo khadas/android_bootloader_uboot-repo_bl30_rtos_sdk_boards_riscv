@@ -84,7 +84,7 @@ void str_hw_init(void)
 	/*enable device & wakeup source interrupt*/
 	vIRInit(MODE_HARD_NEC, GPIOAO_1, PIN_FUNC3, prvPowerKeyList, ARRAY_SIZE(prvPowerKeyList),
 		vIRHandler);
-	vETHInit(0);
+	vETHInit();
 
 	vBackupAndClearGpioIrqReg();
 	vGpioIRQInit();

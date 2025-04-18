@@ -15,6 +15,4 @@ u32 str_power_on(int shutdown_flag);
 
 u32 str_power_off(int shutdown_flag);
 
-extern uint32_t exeth_wol_n_flag;
-
 #endif

@@ -116,7 +116,7 @@ void str_hw_init(void)
 	}
 #endif
 
-	vETHInit(0);
+	vETHInit();
 
 #ifdef CONFIG_CEC
 	xTaskCreate(vCEC_task, "CECtask", configMINIMAL_STACK_SIZE,

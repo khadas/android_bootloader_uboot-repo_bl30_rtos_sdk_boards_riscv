@@ -54,7 +54,7 @@ void str_hw_init(void)
 	/*enable device & wakeup source interrupt*/
 	vIRInit(MODE_HARD_NEC, GPIOAO_6, PIN_FUNC1, prvPowerKeyList, ARRAY_SIZE(prvPowerKeyList),
 		vIRHandler);
-	vETHInit(1);
+	vETHInit();
 	xTaskCreate(vCEC_task, "CECtask", configMINIMAL_STACK_SIZE, NULL, CEC_TASK_PRI, &cecTask);
 	vBackupAndClearGpioIrqReg();
 	vGpioIRQInit();
@@ -154,7 +154,7 @@ u32 str_power_off(int shutdown_flag)
 	//	return PWR_ERROR_VCC3V3;
 	//}
 
-	if (get_ETHWol_flag() == 0) {
+	if (xETHIsExternalPhy()) {
 		//ret = xGpioSetValue(GPIOD_10, GPIO_LEVEL_LOW);
 		//if (ret < 0) {
 		//	return PWR_ERROR_VCC3V3;

@@ -74,7 +74,7 @@ void str_hw_init(void)
 	/*enable device & wakeup source interrupt*/
 	vIRInit(MODE_HARD_NEC, GPIOD_5, PIN_FUNC1, prvPowerKeyList, ARRAY_SIZE(prvPowerKeyList),
 		vIRHandler);
-	vETHInit(0);
+	vETHInit();
 
 	xTaskCreate(vCEC_task, "CECtask", configMINIMAL_STACK_SIZE,
 		    NULL, CEC_TASK_PRI, &cecTask);
@@ -157,7 +157,7 @@ u32 str_power_on(int shutdown_flag)
 	if (ret < 0) {
 		return PWR_ERROR_WOL_EN;
 	}
-	if (get_ETHWol_flag() == 0) {
+	if (xETHIsExternalPhy()) {
 		ret = xGpioSetValue(WOL_EN_GPIO, GPIO_LEVEL_HIGH);
 		if (ret < 0) {
 			return PWR_ERROR_WOL_EN;
