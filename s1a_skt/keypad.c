@@ -15,32 +15,12 @@
 #include "suspend.h"
 #include "vad_suspend.h"
 
-/*KEY ID*/
-#define GPIO_KEY_ID_POWER GPIOD_3
-//#define GPIO_KEY_ID_WIFI_WAKE GPIOX_7
-
+/* KEY ID */
 #define ADC_KEY_ID_MENU 520
 #define ADC_KEY_ID_VOL_DEC 521
 #define ADC_KEY_ID_VOL_INC 522
 #define ADC_KEY_ID_ESC 523
 #define ADC_KEY_ID_HOME 524
-
-static void vGpioKeyCallBack(struct xReportEvent event)
-{
-	uint32_t buf[4] = { 0 };
-
-	switch (event.ulCode) {
-	case GPIOZ_14:
-		printf("gpio14 wakeup\n");
-		buf[0] = ETH_PHY_GPIO;
-		STR_Wakeup_src_Queue_Send_FromISR(buf);
-		break;
-	default:
-		break;
-	}
-	printf("GPIOKEY: EVENT 0x%x,%d,%d\n", event.event, event.ulCode,
-	       event.responseTime);
-}
 
 static void vAdcKeyCallBack(struct xReportEvent event)
 {
@@ -60,16 +40,6 @@ static void vAdcKeyCallBack(struct xReportEvent event)
 	       event.responseTime);
 }
 
-struct xGpioKeyInfo gpioKeyInfo[] = {
-	/*
-	 * GPIO_KEY_INFO(GPIO_KEY_ID_POWER, HIGH, EVENT_SHORT,
-	 *		vGpioKeyCallBack, NULL),
-	 */
-//	GPIO_KEY_INFO(GPIO_KEY_ID_WIFI_WAKE, HIGH, EVENT_SHORT, vGpioKeyCallBack, NULL)
-	GPIO_KEY_INFO(GPIOZ_14, HIGH, EVENT_SHORT, vGpioKeyCallBack, NULL)
-
-};
-
 struct xAdcKeyInfo adcKeyInfo[] = {
 	ADC_KEY_INFO(ADC_KEY_ID_MENU, 2048, SARADC_CH2, EVENT_SHORT, vAdcKeyCallBack, NULL),
 };
@@ -78,14 +48,10 @@ void vKeyPadInit(void)
 {
 	vCreateAdcKey(adcKeyInfo, sizeof(adcKeyInfo) / sizeof(struct xAdcKeyInfo));
 	vAdcKeyEnable();
-	vCreateGpioKey(gpioKeyInfo, sizeof(gpioKeyInfo) / sizeof(struct xGpioKeyInfo));
-	vGpioKeyEnable();
 }
 
 void vKeyPadDeinit(void)
 {
 	vAdcKeyDisable();
 	vDestroyAdcKey();
-	vGpioKeyDisable();
-	vDestroyGpioKey();
 }

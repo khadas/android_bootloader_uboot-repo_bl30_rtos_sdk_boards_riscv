@@ -100,13 +100,13 @@ void str_hw_init(void)
 		alarm_clr();
 	}
 #endif
-	vETHInit();
 
 	xTaskCreate(vCEC_task, "CECtask", configMINIMAL_STACK_SIZE,
 		    NULL, CEC_TASK_PRI, &cecTask);
 
 	vBackupAndClearGpioIrqReg();
 	vGpioIRQInit();
+	vETHInit();
 #if BL30_SUSPEND_DEBUG_EN
 	if (!IS_EN(BL30_SARADC_WAKEUP_MASK))
 #endif

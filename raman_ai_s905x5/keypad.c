@@ -14,7 +14,6 @@
 
 /* KEY ID */
 #define ADC_KEY_ID_POWER 520
-#define GPIO_ETH_WOL
 
 static void vAdcKeyCallBack(struct xReportEvent event)
 {
@@ -38,11 +37,6 @@ static void vGpioKeyCallBack(struct xReportEvent event)
 	uint32_t buf[4] = { 0 };
 
 	switch (event.ulCode) {
-	case GPIOZ_14:
-		printf("gpio14 wakeup\n");
-		buf[0] = ETH_PHY_GPIO;
-		STR_Wakeup_src_Queue_Send_FromISR(buf);
-		break;
 	case GPIOA_11:
 		printf("gpioa_11 wakeup\n");
 		buf[0] = RADAR_GPIO_WAKEUP; //POWER_KEY_WAKEUP;
@@ -57,9 +51,6 @@ static void vGpioKeyCallBack(struct xReportEvent event)
 }
 
 struct xGpioKeyInfo gpioKeyInfo[] = {
-#ifdef GPIO_ETH_WOL
-	GPIO_KEY_INFO(GPIOZ_14, HIGH, EVENT_SHORT, vGpioKeyCallBack, NULL),
-#endif
 	GPIO_KEY_INFO(GPIOA_11, LOW, EVENT_SHORT, vGpioKeyCallBack, NULL),
 };
 struct xAdcKeyInfo adcKeyInfo[] = {
