@@ -15,7 +15,7 @@
 
 void output_aocpu_info(void)
 {
-	printf("AOCPU image version='%s'\n", CONFIG_COMPILE_TIME);
+	printf("bl30 ver='%s'\n", CONFIG_COMPILE_TIME);
 	OUTPUT_VERSION_FULL_INFO();
 }
 
@@ -31,6 +31,7 @@ void output_aocpu_info(void)
 
 static uint8_t ver_items_num, ver_get_cur_items, ver_items_trans_once;
 static int ver_total_size, ver_item_size;
+static const char *ver_str = "bl30 ver_msg err:";
 
 static void *xMboxBL30VersionSave(void *msg)
 {
@@ -39,7 +40,8 @@ static void *xMboxBL30VersionSave(void *msg)
 	if (*(uint32_t *)msg == GET_BL30_VERSION_SIZE) {
 		/* transfer version size */
 		if (ver_items_trans_once == 0) {
-			printf("bl30 version message once size error\n");
+			/* version message once size error */
+			printf("%s1\n", ver_str);
 			*(uint32_t *)msg = 0;
 			return NULL;
 		}
@@ -56,8 +58,10 @@ static void *xMboxBL30VersionSave(void *msg)
 			       strlen(CONFIG_COMPILE_TIME));
 			tmp_buf += strlen(CONFIG_COMPILE_TIME);
 			memcpy((void *)tmp_buf, (void *)"\n", 1);
-		} else
-			printf("bl30 version compile time size overflow\n");
+		} else {
+			/* compile time size overflow */
+			printf("%s2\n", ver_str);
+		}
 	} else if (*(uint32_t *)msg == GET_BL30_VERSION_INFO) {
 		/* transfer version info: version items */
 		memset((void *)tmp_buf, 0, BL30_VERSION_LEN_ONCE_MAX);
@@ -77,7 +81,8 @@ static void *xMboxBL30VersionSave(void *msg)
 			tmp_buf += 1;
 		}
 	} else {
-		printf("bl30 version message get invalid msg\n");
+		/* get invalid msg */
+		printf("%s3\n", ver_str);
 		*(uint32_t *)msg = 0;
 	}
 
@@ -86,14 +91,10 @@ static void *xMboxBL30VersionSave(void *msg)
 
 int bl30_plat_save_version(void)
 {
-	int ret;
-
-	ret = xInstallRemoteMessageCallbackFeedBack(REE2AO_CHANNEL,
-		MBX_CMD_SAVE_BL30_VERSION, xMboxBL30VersionSave, 1);
-	if (ret == MBOX_CALL_MAX) {
-		printf("mbox cmd 0x%x register fail\n", MBX_CMD_SAVE_BL30_VERSION);
-		return -ENOTSUP;
-	}
+	xInstallRemoteMessageCallbackFeedBack(REE2AO_CHANNEL,
+					      MBX_CMD_SAVE_BL30_VERSION,
+					      xMboxBL30VersionSave,
+					      1);
 
 	ver_items_num = sizeof(version_map) / sizeof(const char *);
 	ver_item_size = strlen(version_map[0]) + 2;
