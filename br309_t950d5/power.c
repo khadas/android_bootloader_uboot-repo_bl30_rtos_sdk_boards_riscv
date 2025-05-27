@@ -32,6 +32,8 @@
 #include "suspend_debug_t6d.h"
 #endif
 #include "suspend_err.h"
+#include "vrtc.h"
+
 #define CONFIG_HDMIRX_PLUGIN_WAKEUP
 
 #define PWR_STATE_WAIT_ON	16
@@ -116,7 +118,7 @@ void str_hw_init(void)
 
 	if (IS_EN(BL30_RTC_WAKEUP_MASK)) {
 		printf("skip RTC wakeup\n");
-		alarm_clr();
+		vRtcAlarmClr();
 	}
 #endif
 	vETHInit();

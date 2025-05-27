@@ -30,7 +30,7 @@
 #include "suspend_debug_s7.h"
 #endif
 #include "suspend_err.h"
-#include "rtc.h"
+#include "vrtc.h"
 #include "stick_mem.h"
 
 #include "hdmi_cec.h"
@@ -96,7 +96,7 @@ void str_hw_init(void)
 
 	if (IS_EN(BL30_RTC_WAKEUP_MASK)) {
 		printf("skip RTC wakeup\n");
-		alarm_clr();
+		vRtcAlarmClr();
 	}
 #endif
 	vETHInit();

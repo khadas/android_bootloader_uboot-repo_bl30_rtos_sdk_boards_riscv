@@ -24,7 +24,7 @@
 #include "hdmirx_wake.h"
 #include "pm.h"
 #include "stick_mem.h"
-
+#include "vrtc.h"
 #include "suspend_debug.h"
 #if BL30_SUSPEND_DEBUG_EN
 #include "suspend_debug_t6w.h"
@@ -110,7 +110,7 @@ void str_hw_init(void)
 
 	if (IS_EN(BL30_RTC_WAKEUP_MASK)) {
 		printf("skip RTC wakeup\n");
-		alarm_clr();
+		vRtcAlarmClr();
 	}
 #endif
 

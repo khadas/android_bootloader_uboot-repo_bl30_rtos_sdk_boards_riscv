@@ -33,6 +33,8 @@
 #include "suspend_debug_t5m.h"
 #endif
 #include "suspend_err.h"
+#include "vrtc.h"
+
 #define CONFIG_HDMIRX_PLUGIN_WAKEUP
 
 static int vdd_ee;
@@ -94,7 +96,7 @@ void str_hw_init(void)
 
 	if (IS_EN(BL30_RTC_WAKEUP_MASK)) {
 		printf("skip RTC wakeup\n");
-		alarm_clr();
+		vRtcAlarmClr();
 	}
 #endif
 

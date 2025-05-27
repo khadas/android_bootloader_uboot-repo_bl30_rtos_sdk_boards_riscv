@@ -31,6 +31,7 @@
 #include "suspend_debug_t6d.h"
 #endif
 #include "suspend_err.h"
+#include "vrtc.h"
 // #define CONFIG_HDMIRX_PLUGIN_WAKEUP
 
 #if BL30_SUSPEND_DEBUG_EN
@@ -128,7 +129,7 @@ void str_hw_init(void)
 
 	if (IS_EN(BL30_RTC_WAKEUP_MASK)) {
 		printf("skip RTC wakeup\n");
-		alarm_clr();
+		vRtcAlarmClr();
 	}
 #endif
 
