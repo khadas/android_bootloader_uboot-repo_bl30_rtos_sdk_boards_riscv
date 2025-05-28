@@ -5,6 +5,7 @@
  */
 
 #include <stdio.h>
+#include "leds_state.h"
 #include "hw_business.h"
 #include "uart.h"
 #include "eth.h"
@@ -28,8 +29,10 @@ void hw_business_process(void)
 	vIRMailboxEnable();
 	create_str_task();
 	vKeyPadCreate();
+#ifdef CONFIG_LEDS
+	xLedsStateInit();
+#endif
 }
-
 void aocpu_bringup_finished(void)
 {
 	#define RTOS_RUN_SUCC                  (1 << 0)

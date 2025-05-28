@@ -5,6 +5,7 @@
  */
 
 #include <stdio.h>
+#include "leds_state.h"
 #include "hw_business.h"
 #include "uart.h"
 #include "eth.h"

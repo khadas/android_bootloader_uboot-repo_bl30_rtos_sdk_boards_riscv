@@ -15,8 +15,6 @@ config BOARD_BL204_S905X5
 	select GPIO
 	select KEY
 	select PWM
-	select LEDS
-#	select I2C_SLAVE
 	select TIMER_SOURCE
 	select SARADC
 	select IR

@@ -18,7 +18,6 @@ config BOARD_BE301_T950S
 	select GPIO
 	select KEY
 	select PWM
-	# select LEDS
 	select TIMER_SOURCE
 	select SARADC
 	select IR

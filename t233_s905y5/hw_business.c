@@ -5,6 +5,7 @@
  */
 
 #include <stdio.h>
+#include "leds_state.h"
 #include "hw_business.h"
 #include "uart.h"
 #include "eth.h"
@@ -23,4 +24,7 @@ void hw_business_process(void)
 	//rtc_init();
 	vETHMailboxCallback();
 	create_str_task();
+#ifdef CONFIG_LEDS
+	xLedsStateInit();
+#endif
 }

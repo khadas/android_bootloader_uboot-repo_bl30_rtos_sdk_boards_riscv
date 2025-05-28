@@ -16,7 +16,6 @@ config BOARD_BC303_T968D4
 	select GPIO
 	select KEY
 	select PWM
-	select LEDS
 	select TIMER_SOURCE
 	select SARADC
 	select IR

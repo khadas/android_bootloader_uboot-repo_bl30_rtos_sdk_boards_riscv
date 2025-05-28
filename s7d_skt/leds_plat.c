@@ -69,5 +69,5 @@ int32_t vLedPlatInit(int32_t **stickmem)
 int32_t vLedPinmuxInit(void)
 {
 	/* set pinmux */
-	return xPinmuxSet(GPIOD_8, PIN_FUNC3);
+	return xPinmuxSet(GPIODV_6, PIN_FUNC2);
 }

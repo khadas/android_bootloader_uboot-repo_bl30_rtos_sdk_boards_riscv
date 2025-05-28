@@ -16,7 +16,6 @@ config BOARD_BQ208_S905D5
 	select KEY
 	select PWM
 	select LEDS
-#	select I2C_SLAVE
 	select TIMER_SOURCE
 	select SARADC
 	select IR
