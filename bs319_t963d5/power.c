@@ -17,7 +17,9 @@
 #include "pwm_plat.h"
 #include "keypad.h"
 #include "timer_source.h"
-#include "wakeup.h"
+#if CONFIG_WIFI_BT_WAKE
+#include "wifi_bt_wake.h"
+#endif
 #include "power.h"
 #include "mailbox-api.h"
 #include "hdmi_cec.h"
@@ -133,14 +135,16 @@ void str_hw_init(void)
 
 	vGpioIRQInit();
 
+#if CONFIG_WIFI_BT_WAKE
 #if BL30_SUSPEND_DEBUG_EN
 	if (!IS_EN(BL30_BT_WAKEUP_MASK))
 #endif
-		Bt_GpioIRQRegister();
+		wifi_bt_wakeup_init();
 #if BL30_SUSPEND_DEBUG_EN
 	else
 		printf("skip BT wakeup\n");
 #endif
+#endif //CONFIG_WIFI_BT_WAKE
 
 #ifdef CONFIG_HDMIRX_PLUGIN_WAKEUP
 	/*ctrl of 5v wake up*/
@@ -175,10 +179,12 @@ void str_hw_disable(void)
 		cec_req_irq(0);
 	}
 
+#if CONFIG_WIFI_BT_WAKE
 #if BL30_SUSPEND_DEBUG_EN
 	if (!IS_EN(BL30_BT_WAKEUP_MASK))
 #endif
-		Bt_GpioIRQFree();
+		wifi_bt_wakeup_deinit();
+#endif //CONFIG_WIFI_BT_WAKE
 
 #ifdef CONFIG_HDMIRX_PLUGIN_WAKEUP
 	/*ctrl of 5v wake up*/
@@ -354,7 +360,7 @@ u32 str_power_off(int shutdown_flag)
 		if (ret < 0)
 			err =  PWR_ERROR_VDDEE;
 
-		printf("vddcpu_off.\n");
+		printf("vddcpu off\n");
 #if BL30_SUSPEND_DEBUG_EN
 	} else
 		printf("skip power switch\n");

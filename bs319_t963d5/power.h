@@ -15,9 +15,6 @@ u32 str_power_on(int shutdown_flag);
 
 u32 str_power_off(int shutdown_flag);
 
-void Bt_GpioIRQRegister(void);
-
-void Bt_GpioIRQFree(void);
 extern void alarm_clr(void);
 
 void check_poweroff_status(void);
