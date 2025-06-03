@@ -23,7 +23,6 @@ config BOARD_AX201_S928X
 	select ETHERNET
 	select ETHERNET_CFG
 	select VRTC
-	select HWSPINLOCK
 	select VERSION_FULL_INFO
 	help
 	  Enable Amlogic AX201 Board.

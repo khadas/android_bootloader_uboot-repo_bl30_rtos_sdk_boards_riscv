@@ -37,7 +37,9 @@ void hw_business_process(void)
 	vETHMailboxCallback();
 	vIRMailboxEnable();
 	create_str_task();
+#ifdef CONFIG_HWSPINLOCK
 	vHwLockInit(HW_SPIN_LOCK0, 0);
+#endif
 #if CONFIG_SPI
 	vSpicc1Init();
 #if CONFIG_MBSPI

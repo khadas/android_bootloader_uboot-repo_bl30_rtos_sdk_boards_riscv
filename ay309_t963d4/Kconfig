@@ -22,7 +22,6 @@ config BOARD_AY309_T963D4
 	select IR
 	select ETHERNET
 	select VRTC
-	select HWSPINLOCK
 	select VERSION_FULL_INFO
 	select HDMIRX
 	select WIFI_BT_WAKE

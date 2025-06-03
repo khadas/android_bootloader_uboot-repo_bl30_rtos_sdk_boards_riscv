@@ -22,7 +22,6 @@ config BOARD_SKY_T3X
 	select IR
 	select ETHERNET
 	select VRTC
-	select HWSPINLOCK
 	select VERSION_FULL_INFO
 	help
 	  Enable Amlogic T3X SKY Board.

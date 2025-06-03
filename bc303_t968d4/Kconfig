@@ -21,7 +21,6 @@ config BOARD_BC303_T968D4
 	select IR
 	select ETHERNET
 	select VRTC
-	select HWSPINLOCK
 	select VERSION_FULL_INFO
 	help
 	  Enable Amlogic BC303 Board.

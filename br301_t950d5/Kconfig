@@ -20,7 +20,6 @@ config BOARD_BR301_T950D5
 	select IR
 	select ETHERNET
 	select VRTC
-	select HWSPINLOCK
 	select VERSION_FULL_INFO
 	select HDMIRX
 	select PM

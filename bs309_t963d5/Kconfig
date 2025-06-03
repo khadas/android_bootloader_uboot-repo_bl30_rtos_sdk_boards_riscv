@@ -21,7 +21,6 @@ config BOARD_BS309_T963D5
 	select IR
 	select ETHERNET
 	select VRTC
-	select HWSPINLOCK
 	select VERSION_FULL_INFO
 	select HDMIRX
 	select PM

@@ -21,7 +21,6 @@ config BOARD_BC302_T968D4
 	select IR
 	select ETHERNET
 	select VRTC
-	select HWSPINLOCK
 	select VERSION_FULL_INFO
 	select HDMIRX
 	help
