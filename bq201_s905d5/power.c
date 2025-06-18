@@ -29,6 +29,9 @@
 #include "rtc.h"
 #include "board_common.h"
 #include "stick_mem.h"
+#if CONFIG_WIFI_BT_WAKE
+#include "wifi_bt_wake.h"
+#endif
 
 #include "hdmi_cec.h"
 static TaskHandle_t cecTask;
@@ -117,7 +120,7 @@ void str_hw_init(void)
 #if BL30_SUSPEND_DEBUG_EN
 	if (!IS_EN(BL30_BT_WAKEUP_MASK))
 #endif
-		;//wifi_bt_wakeup_init();
+		wifi_bt_wakeup_init();
 #if BL30_SUSPEND_DEBUG_EN
 	else
 		printf("skip BT wakeup\n");
@@ -151,7 +154,7 @@ void str_hw_disable(void)
 #if BL30_SUSPEND_DEBUG_EN
 	if (!IS_EN(BL30_BT_WAKEUP_MASK))
 #endif
-		;//wifi_bt_wakeup_deinit();
+		wifi_bt_wakeup_deinit();
 #endif //CONFIG_WIFI_BT_WAKE
 
 #if BL30_SUSPEND_DEBUG_EN

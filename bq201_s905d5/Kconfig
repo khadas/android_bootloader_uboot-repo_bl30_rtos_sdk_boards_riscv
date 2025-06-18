@@ -23,5 +23,6 @@ config BOARD_BQ201_S905D5
 	select ETHERNET_CFG
 	select VRTC
 	select VERSION_FULL_INFO
+	select WIFI_BT_WAKE
 	help
 	  Enable Amlogic BQ201_S905D5 Board.
