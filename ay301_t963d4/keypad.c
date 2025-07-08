@@ -16,6 +16,8 @@
 #endif
 #include "suspend.h"
 #include "vad_suspend.h"
+#include "common.h"
+#include "watchkey.h"
 
 /*KEY ID*/
 #define GPIO_KEY_ID_POWER GPIOD_3
@@ -55,6 +57,14 @@ static void vAdcKeyCallBack(struct xReportEvent event)
 
 	switch (event.ulCode) {
 	case ADC_KEY_ID_MENU:
+#ifdef CONFIG_WATCHKEY
+		if (xWatchKeyIsActive(WATCHKEY_ID_ADCKEY)) {
+			vWatchKeySetData(WATCHKEY_ID_ADCKEY, event.event, event.ulCode,
+					 event.responseTime);
+			vWatchKeySetTest(WATCHKEY_ID_ADCKEY, true);
+			break;
+		}
+#endif
 		buf[0] = POWER_KEY_WAKEUP;
 		STR_Wakeup_src_Queue_Send_FromISR(buf);
 		wakeup_dsp();
@@ -87,11 +97,17 @@ struct xAdcKeyInfo adcKeyInfo[] = {
 
 void vKeyPadInit(void)
 {
+#ifdef CONFIG_WATCHKEY
+	if (xWatchKeyIsActive(WATCHKEY_ID_ADCKEY))
+		vWatchKeyDestroy(WATCHKEY_ID_ADCKEY);
+#endif
 #ifdef CONFIG_SARADC
-	vCreateAdcKey(adcKeyInfo, sizeof(adcKeyInfo) / sizeof(struct xAdcKeyInfo));
+	if (vAdcKeyIsEmpty())
+		vCreateAdcKey(adcKeyInfo, ARRAY_SIZE(adcKeyInfo));
 	vAdcKeyEnable();
 #endif
-	vCreateGpioKey(gpioKeyInfo, sizeof(gpioKeyInfo) / sizeof(struct xGpioKeyInfo));
+	if (vGpioKeyIsEmpty())
+		vCreateGpioKey(gpioKeyInfo, ARRAY_SIZE(gpioKeyInfo));
 	vGpioKeyEnable();
 }
 
@@ -99,8 +115,29 @@ void vKeyPadDeinit(void)
 {
 #ifdef CONFIG_SARADC
 	vAdcKeyDisable();
-	vDestroyAdcKey();
 #endif
 	vGpioKeyDisable();
-	vDestroyGpioKey();
+}
+
+#if defined(CONFIG_SARADC) && defined(CONFIG_WATCHKEY)
+static void vWatchKeyCtrl(uint16_t id, bool active)
+{
+	if (id == WATCHKEY_ID_ADCKEY) {
+		if (active)
+			vAdcKeyEnable();
+		else
+			vAdcKeyDisable();
+	}
+}
+#endif
+
+void vKeyPadCreate(void)
+{
+#ifdef CONFIG_SARADC
+	vCreateAdcKey(adcKeyInfo, ARRAY_SIZE(adcKeyInfo));
+#ifdef CONFIG_WATCHKEY
+	vWatchKeyCreate(WATCHKEY_ID_ADCKEY, vWatchKeyCtrl);
+#endif
+#endif
+	vCreateGpioKey(gpioKeyInfo, ARRAY_SIZE(gpioKeyInfo));
 }

@@ -16,6 +16,8 @@
 #include "vrtc.h"
 #include "hwspinlock.h"
 #include "ir.h"
+#include "watchkey.h"
+#include "keypad.h"
 #if CONFIG_SPI
 #include "spi.h"
 #endif
@@ -40,6 +42,10 @@ void hw_business_process(void)
 #ifdef CONFIG_HWSPINLOCK
 	vHwLockInit(HW_SPIN_LOCK0, 0);
 #endif
+#ifdef CONFIG_WATCHKEY
+	vWatchKeyInit();
+#endif
+	vKeyPadCreate();
 #if CONFIG_SPI
 	vSpicc1Init();
 #if CONFIG_MBSPI

@@ -16,6 +16,7 @@
 #include "vrtc.h"
 #include "hwspinlock.h"
 #include "ir.h"
+#include "watchkey.h"
 #include "keypad.h"
 
 void hw_business_process(void)
@@ -30,6 +31,9 @@ void hw_business_process(void)
 	create_str_task();
 #ifdef CONFIG_HWSPINLOCK
 	vHwLockInit(HW_SPIN_LOCK0, 0);
+#endif
+#ifdef CONFIG_WATCHKEY
+	vWatchKeyInit();
 #endif
 	vKeyPadCreate();
 #ifdef CONFIG_LEDS

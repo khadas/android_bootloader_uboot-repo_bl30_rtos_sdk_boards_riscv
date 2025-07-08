@@ -13,6 +13,8 @@
 #include "gpio.h"
 #include "saradc.h"
 #include "suspend.h"
+#include "common.h"
+#include "watchkey.h"
 
 /*KEY ID*/
 #define GPIO_KEY_ID_WIFI_WAKE GPIOD_12
@@ -45,6 +47,14 @@ static void vAdcKeyCallBack(struct xReportEvent event)
 
 	switch (event.ulCode) {
 	case ADC_KEY_ID_MENU:
+#ifdef CONFIG_WATCHKEY
+		if (xWatchKeyIsActive(WATCHKEY_ID_ADCKEY)) {
+			vWatchKeySetData(WATCHKEY_ID_ADCKEY, event.event, event.ulCode,
+					 event.responseTime);
+			vWatchKeySetTest(WATCHKEY_ID_ADCKEY, true);
+			break;
+		}
+#endif
 		buf[0] = POWER_KEY_WAKEUP;
 		STR_Wakeup_src_Queue_Send_FromISR(buf);
 		break;
@@ -64,27 +74,44 @@ struct xGpioKeyInfo gpioKeyInfo[] = {
 #ifdef CONFIG_WIFI_WAKEUP
 	GPIO_KEY_INFO(GPIO_KEY_ID_WIFI_WAKE, HIGH, EVENT_SHORT, vGpioKeyCallBack, NULL)
 #endif
-
 };
 
 struct xAdcKeyInfo adcKeyInfo[] = {
 	ADC_KEY_INFO(ADC_KEY_ID_MENU, 0, SARADC_CH1, EVENT_SHORT, vAdcKeyCallBack, NULL),
 };
 
+#ifdef CONFIG_WATCHKEY
+static void vWatchKeyCtrl(uint16_t id, bool active)
+{
+	if (id == WATCHKEY_ID_ADCKEY) {
+		if (active)
+			vAdcKeyEnable();
+		else
+			vAdcKeyDisable();
+	}
+}
+#endif
+
 void vKeyPadCreate(void)
 {
-	vCreateAdcKey(adcKeyInfo, sizeof(adcKeyInfo) / sizeof(struct xAdcKeyInfo));
-	vCreateGpioKey(gpioKeyInfo, sizeof(gpioKeyInfo) / sizeof(struct xGpioKeyInfo));
-
+	vCreateAdcKey(adcKeyInfo, ARRAY_SIZE(adcKeyInfo));
+	vCreateGpioKey(gpioKeyInfo, ARRAY_SIZE(gpioKeyInfo));
+#ifdef CONFIG_WATCHKEY
+	vWatchKeyCreate(WATCHKEY_ID_ADCKEY, vWatchKeyCtrl);
+#endif
 	vDynamicKeypadInit();
 }
 
 void vKeyPadInit(void)
 {
+#ifdef CONFIG_WATCHKEY
+	if (xWatchKeyIsActive(WATCHKEY_ID_ADCKEY))
+		vWatchKeyDestroy(WATCHKEY_ID_ADCKEY);
+#endif
 	if (vAdcKeyIsEmpty())
-		vCreateAdcKey(adcKeyInfo, sizeof(adcKeyInfo) / sizeof(struct xAdcKeyInfo));
+		vCreateAdcKey(adcKeyInfo, ARRAY_SIZE(adcKeyInfo));
 	if (vGpioKeyIsEmpty())
-		vCreateGpioKey(gpioKeyInfo, sizeof(gpioKeyInfo) / sizeof(struct xGpioKeyInfo));
+		vCreateGpioKey(gpioKeyInfo, ARRAY_SIZE(gpioKeyInfo));
 
 	vAdcKeyEnable();
 	vGpioKeyEnable();
