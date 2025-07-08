@@ -297,5 +297,6 @@ u32 str_power_off(int shutdown_flag)
 	REG32(PWMEF_MISC_REG_AB) &= ~(1 << 0);
 
 	printf("vddcpu off\n");
+	printf("Low power. Wait for wakeup event!\n");
 	return 0;
 }

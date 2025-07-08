@@ -382,6 +382,7 @@ u32 str_power_off(int shutdown_flag)
 			return PWR_ERROR_VDDEE;
 		}
 		printf("vddcpu off\n");
+		printf("Low power. Wait for wakeup event!\n");
 #if BL30_SUSPEND_DEBUG_EN
 	} else
 		printf("skip power switch\n");
