@@ -16,7 +16,7 @@ extern "C" {
 #if CONFIG_WIFI_BT_WAKE
 
 #define WIFI_WAKE_CFG 1
-#define WIFI_WAKE_HOST GPIOD_12
+#define WIFI_WAKE_HOST GPIOD_13
 #define WIFI_PWREN GPIOD_11
 
 #define BT_WAKE_CFG 1
