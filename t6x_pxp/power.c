@@ -133,7 +133,9 @@ void str_hw_init(void)
 		printf("skip SARADC wakeup\n");
 #endif
 	vGpioIRQInit();
-	Bt_GpioIRQRegister();
+#ifdef CONFIG_WIFI_BT_WAKE
+	wifi_bt_wakeup_init();
+#endif
 #ifdef CONFIG_HDMIRX_PLUGIN_WAKEUP
 	/*ctrl of 5v wake up*/
 	if (REG32(TOP_EDID_RAM_OVR0_DATA) & 0x1)
@@ -166,7 +168,9 @@ void str_hw_disable(void)
 		vTaskDelete(cecTask);
 		cec_req_irq(0);
 	}
-	Bt_GpioIRQFree();
+#ifdef CONFIG_WIFI_BT_WAKE
+	wifi_bt_wakeup_deinit();
+#endif
 #ifdef CONFIG_HDMIRX_PLUGIN_WAKEUP
 	/*ctrl of 5v wake up*/
 	if (REG32(TOP_EDID_RAM_OVR0_DATA) & 0x1)
