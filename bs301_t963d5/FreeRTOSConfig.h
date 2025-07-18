@@ -70,10 +70,12 @@
 #define configMAX_SYSCALL_INTERRUPT_PRIORITY 6
 #define configMAX_API_CALL_INTERRUPT_PRIORITY 6
 
-#define configSTICK_MEM_SIZE    128
+#define configSTICK_MEM_SIZE 128
+#define configBL30_LOG_SIZE 1024
 #define configDEFAULT_HEAP_ADDR 0x10000000
-#define configDEFAULT_HEAP_SIZE (32 * 1024 - configSTICK_MEM_SIZE)
-#define configSTICK_MEM_ADDR (configDEFAULT_HEAP_ADDR + configDEFAULT_HEAP_SIZE)
+#define configDEFAULT_HEAP_SIZE (32 * 1024 - configBL30_LOG_SIZE - configSTICK_MEM_SIZE)
+#define configBL30_LOG_ADDR (configDEFAULT_HEAP_ADDR + configDEFAULT_HEAP_SIZE)
+#define configSTICK_MEM_ADDR (configBL30_LOG_ADDR + configBL30_LOG_SIZE)
 
 /*
  * 1. pdMS_TO_TICKS would not overflow if setting value is less than

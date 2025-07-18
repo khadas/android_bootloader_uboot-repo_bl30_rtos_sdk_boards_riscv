@@ -12,4 +12,9 @@ config BRINGUP
 	help
 	  Mark as bringup board.
 
+config BL30_LOG_SAVE
+	bool "BL30 LOG SAVE"
+	help
+		Enable BL30 LOG SAVE.
+
 rsource "${BOARD}/Kconfig"

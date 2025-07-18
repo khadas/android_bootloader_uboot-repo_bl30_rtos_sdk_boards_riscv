@@ -25,5 +25,6 @@ config BOARD_BS309_T963D5
 	select HDMIRX
 	select PM
 	select WIFI_BT_WAKE
+	select BL30_LOG_SAVE
 	help
 	  Enable Amlogic BS309_T963D5 Board.

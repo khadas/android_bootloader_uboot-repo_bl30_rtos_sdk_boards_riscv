@@ -23,5 +23,6 @@ config BOARD_BM202_S905X5M
 	select VRTC
 	select VERSION_FULL_INFO
 	select WIFI_BT_WAKE
+	select BL30_LOG_SAVE
 	help
 	  Enable Amlogic BM201_S905X5M Board.
