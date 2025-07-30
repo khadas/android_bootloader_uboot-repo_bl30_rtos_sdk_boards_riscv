@@ -7,7 +7,6 @@ config BOARD_BU309_T966D5
 	select SOC_T6X
 	select LIBC_AML
 	select COMMON
-	select BRINGUP
 	select GET_VERSION
 	select UART
 	#select CEC
