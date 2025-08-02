@@ -9,7 +9,7 @@ config BOARD_BU301_T966D5
 	select COMMON
 	select GET_VERSION
 	select UART
-	#select CEC
+	select CEC
 	select MAILBOX
 	select STR
 	select GPIO
