@@ -20,6 +20,10 @@ config BOARD_BU309_T966D5
 	select SARADC
 	select IR
 	select ETHERNET
+	select ETHERNET_MAC
+	select ETHERNET_MAGIC_PACKET
+	select NET_IPV4
+	select NET_MDNSOFFLOAD
 	select VRTC
 #	select HWSPINLOCK
 	select VERSION_FULL_INFO
