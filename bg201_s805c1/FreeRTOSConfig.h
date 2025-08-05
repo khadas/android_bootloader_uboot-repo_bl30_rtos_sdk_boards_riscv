@@ -76,6 +76,15 @@
 #define configDEFAULT_HEAP_SIZE (32 * 1024 - configSTICK_MEM_SIZE)
 #define configSTICK_MEM_ADDR (configDEFAULT_HEAP_ADDR + configDEFAULT_HEAP_SIZE)
 
+/*
+ * 1. pdMS_TO_TICKS would not overflow if setting value is less than
+ *    4,294,967,295 ms (49.7 days, need 32-bit input).
+ * 2. pdMS_TO_TICKS could support max setting value of 85,899,345,900 ms
+ *    (994 days, need 64-bit input) when configTICK_RATE_HZ is 50.
+ */
+#define pdMS_TO_TICKS(xTimeInMs) \
+	((TickType_t)((uint64_t)(xTimeInMs) * (TickType_t)configTICK_RATE_HZ / 1000))
+
 #define portCRITICAL_NESTING_IN_TCB 1
 
 /* Define to trap errors during development. */
