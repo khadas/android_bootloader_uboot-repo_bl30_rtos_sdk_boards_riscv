@@ -32,8 +32,6 @@
 #include "suspend_err.h"
 // #define CONFIG_HDMIRX_PLUGIN_WAKEUP
 
-static TaskHandle_t cecTask;
-
 #define PWR_STATE_WAIT_ON	16
 
 static int vdd_ee;
@@ -117,9 +115,8 @@ void str_hw_init(void)
 #endif
 	vETHInit();
 
-#ifdef CONFIG_CEC
-	xTaskCreate(vCEC_task, "CECtask", configMINIMAL_STACK_SIZE,
-		    NULL, CEC_TASK_PRI, &cecTask);
+#ifdef CONFIG_CEC_WAKEUP
+	vCECInit();
 #endif
 
 	vBackupAndClearGpioIrqReg();
@@ -174,10 +171,9 @@ void str_hw_disable(void)
 #endif
 		vKeyPadDeinit();
 
-	if (cecTask) {
-		vTaskDelete(cecTask);
-		cec_req_irq(0);
-	}
+#ifdef CONFIG_CEC_WAKEUP
+	vCECDeinit();
+#endif
 
 #ifdef CONFIG_WIFI_BT_WAKE
 #if BL30_SUSPEND_DEBUG_EN

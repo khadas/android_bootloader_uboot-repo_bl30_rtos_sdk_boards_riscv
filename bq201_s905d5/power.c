@@ -34,7 +34,6 @@
 #endif
 
 #include "hdmi_cec.h"
-static TaskHandle_t cecTask;
 
 GE_GPIO_CTRL(VCC_5V, GPIOH_7, NOINVERT)
 HIZ_GPIO_CTRL(VCC_5V_USB, GPIOH_8)
@@ -101,8 +100,9 @@ void str_hw_init(void)
 	}
 #endif
 
-	xTaskCreate(vCEC_task, "CECtask", configMINIMAL_STACK_SIZE,
-		    NULL, CEC_TASK_PRI, &cecTask);
+#ifdef CONFIG_CEC_WAKEUP
+	vCECInit();
+#endif
 
 	vBackupAndClearGpioIrqReg();
 	vGpioIRQInit();
@@ -145,10 +145,9 @@ void str_hw_disable(void)
 
 	vETHDeint();
 
-	if (cecTask) {
-		vTaskDelete(cecTask);
-		cec_req_irq(0);
-	}
+#ifdef CONFIG_CEC_WAKEUP
+	vCECDeinit();
+#endif
 
 #if CONFIG_WIFI_BT_WAKE
 #if BL30_SUSPEND_DEBUG_EN

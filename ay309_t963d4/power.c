@@ -30,8 +30,6 @@
 
 #define CONFIG_HDMIRX_PLUGIN_WAKEUP
 
-static TaskHandle_t cecTask;
-
 static int vdd_ee;
 static int vdd_cpu;
 static TaskHandle_t vadTask;
@@ -78,9 +76,9 @@ void str_hw_init(void)
 		vIRHandler);
 	vETHInit();
 
-	xTaskCreate(vCEC_task, "CECtask", configMINIMAL_STACK_SIZE,
-		    NULL, CEC_TASK_PRI, &cecTask);
-
+#ifdef CONFIG_CEC_WAKEUP
+	vCECInit();
+#endif
 
 	vBackupAndClearGpioIrqReg();
 	vGpioIRQInit();
@@ -112,10 +110,9 @@ void str_hw_disable(void)
 	vKeyPadDeinit();
 	vRestoreGpioIrqReg();
 
-	if (cecTask) {
-		vTaskDelete(cecTask);
-		cec_req_irq(0);
-	}
+#ifdef CONFIG_CEC_WAKEUP
+	vCECDeinit();
+#endif
 
 #if CONFIG_WIFI_BT_WAKE
 #if BL30_SUSPEND_DEBUG_EN

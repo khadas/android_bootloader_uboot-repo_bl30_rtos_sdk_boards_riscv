@@ -25,7 +25,6 @@
 
 #include "hdmi_cec.h"
 #include "suspend_err.h"
-static TaskHandle_t cecTask;
 
 static int vdd_ee;
 static TaskHandle_t vadTask;
@@ -70,8 +69,9 @@ void str_hw_init(void)
 		vIRHandler);
 	vETHInit();
 
-	xTaskCreate(vCEC_task, "CECtask", configMINIMAL_STACK_SIZE,
-		    NULL, CEC_TASK_PRI, &cecTask);
+#ifdef CONFIG_CEC_WAKEUP
+	vCECInit();
+#endif
 
 	vBackupAndClearGpioIrqReg();
 	vGpioIRQInit();
@@ -84,10 +84,9 @@ void str_hw_disable(void)
 	vIRDeint();
 	vETHDeint();
 
-	if (cecTask) {
-		vTaskDelete(cecTask);
-		cec_req_irq(0);
-	}
+#ifdef CONFIG_CEC_WAKEUP
+	vCECDeinit();
+#endif
 
 	vKeyPadDeinit();
 	vRestoreGpioIrqReg();

@@ -28,7 +28,6 @@
 #define CONFIG_HDMIRX_TMDS_WAKEUP
 /* hdmirx tmds wakeup function,disable for default */
 //#define CONFIG_HDMIRX_TMDS_WAKEUP
-static TaskHandle_t cecTask;
 
 static int vdd_ee;
 static int vdd_cpu;
@@ -76,8 +75,10 @@ void str_hw_init(void)
 		vIRHandler);
 	vETHInit();
 
-	xTaskCreate(vCEC_task, "CECtask", configMINIMAL_STACK_SIZE,
-		    NULL, CEC_TASK_PRI, &cecTask);
+#ifdef CONFIG_CEC_WAKEUP
+	vCECInit();
+#endif
+
 	vBackupAndClearGpioIrqReg();
 	vGpioIRQInit();
 	vKeyPadInit();
@@ -97,10 +98,10 @@ void str_hw_disable(void)
 	vKeyPadDeinit();
 	vRestoreGpioIrqReg();
 
-	if (cecTask) {
-		vTaskDelete(cecTask);
-		cec_req_irq(0);
-	}
+#ifdef CONFIG_CEC_WAKEUP
+	vCECDeinit();
+#endif
+
 	Bt_GpioIRQFree();
 	#ifdef CONFIG_HDMIRX_PLUGIN_WAKEUP
 	if (REG32(TOP_EDID_RAM_OVR0_DATA_T3X) & 0x1)

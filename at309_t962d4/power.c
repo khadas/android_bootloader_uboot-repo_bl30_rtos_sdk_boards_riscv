@@ -18,15 +18,8 @@
 #include "power.h"
 #include "stick_mem.h"
 #include "suspend_err.h"
-
-#define CONFIG_CEC_TASK
-#ifdef CONFIG_CEC_TASK
 #include "hdmi_cec.h"
-#endif
 
-#ifdef CONFIG_CEC_TASK
-static TaskHandle_t cecTask;
-#endif
 static int vdd_ee;
 static int vdd_cpu;
 
@@ -60,8 +53,8 @@ void str_hw_init(void)
 	vIRInit(MODE_HARD_NEC, GPIOD_5, PIN_FUNC1, prvPowerKeyList, ARRAY_SIZE(prvPowerKeyList),
 		vIRHandler);
 	vETHInit();
-#ifdef CONFIG_CEC_TASK
-	xTaskCreate(vCEC_task, "CECtask", configMINIMAL_STACK_SIZE, NULL, CEC_TASK_PRI, &cecTask);
+#ifdef CONFIG_CEC_WAKEUP
+	vCECInit();
 #endif
 	vBackupAndClearGpioIrqReg();
 	//vKeyPadInit();
@@ -74,11 +67,8 @@ void str_hw_disable(void)
 	/*disable wakeup source interrupt*/
 	vIRDeint();
 	vETHDeint();
-#ifdef CONFIG_CEC_TASK
-	if (cecTask) {
-		vTaskDelete(cecTask);
-		cec_req_irq(0);
-	}
+#ifdef CONFIG_CEC_WAKEUP
+	vCECDeinit();
 #endif
 	Bt_GpioIRQFree();
 	//vKeyPadDeinit();
