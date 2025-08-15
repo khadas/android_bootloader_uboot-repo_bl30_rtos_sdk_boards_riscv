@@ -21,6 +21,7 @@
 #include "vad_suspend.h"
 #include "wakeup.h"
 #include "power.h"
+#include "watchdog.h"
 #include "mailbox-api.h"
 #include "rtc.h"
 #include "suspend_err.h"
@@ -71,6 +72,10 @@ static void *xMboxVadWakeup(void *msg)
 
 void str_hw_init(void)
 {
+#if defined(CONFIG_WATCHDOG)
+	vWatchdogEnable();
+#endif
+
 #ifdef SHOW_LATENCY
 	start_suspend_time = timere_read_us();
 #endif
@@ -95,6 +100,10 @@ void str_hw_disable(void)
 	vRestoreGpioIrqReg();
 	rtc_disable_irq();
 	vDSPVadWakeupDeinit();
+
+#if defined(CONFIG_WATCHDOG)
+	vWatchdogDisable();
+#endif
 }
 
 u32 str_power_on(int shutdown_flag)

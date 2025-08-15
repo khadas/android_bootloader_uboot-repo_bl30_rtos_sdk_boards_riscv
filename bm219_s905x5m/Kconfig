@@ -24,5 +24,6 @@ config BOARD_BM219_S905X5M
 	select VERSION_FULL_INFO
 	select WIFI_BT_WAKE
 	select BL30_LOG_SAVE
+	select WATCHDOG
 	help
 	  Enable Amlogic BM219_S905X5M Board.

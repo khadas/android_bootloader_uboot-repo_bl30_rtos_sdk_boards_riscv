@@ -21,6 +21,7 @@
 #include "vad_suspend.h"
 #include "wakeup.h"
 #include "power.h"
+#include "watchdog.h"
 #include "mailbox-api.h"
 #include "stick_mem.h"
 
@@ -74,6 +75,11 @@ static void *xMboxVadWakeup(void *msg)
 void str_hw_init(void)
 {
 	int ret;
+
+#if defined(CONFIG_WATCHDOG)
+	vWatchdogEnable();
+#endif
+
 	/*enable device & wakeup source interrupt*/
 	vIRInit(MODE_HARD_NEC, GPIOD_5, PIN_FUNC1, prvPowerKeyList, ARRAY_SIZE(prvPowerKeyList),
 		vIRHandler);
@@ -98,6 +104,10 @@ void str_hw_disable(void)
 	Bt_GpioIRQFree();
 	vKeyPadDeinit();
 	vRestoreGpioIrqReg();
+
+#if defined(CONFIG_WATCHDOG)
+	vWatchdogDisable();
+#endif
 }
 
 u32 str_power_on(int shutdown_flag)

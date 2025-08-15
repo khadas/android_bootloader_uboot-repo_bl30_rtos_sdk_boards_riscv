@@ -20,6 +20,7 @@
 #include "vad_suspend.h"
 #include "wakeup.h"
 #include "power.h"
+#include "watchdog.h"
 #include "mailbox-api.h"
 #include "rtc.h"
 #include "meson_i2c_slave.h"
@@ -79,6 +80,10 @@ void str_hw_init(void)
 {
 	int ret;
 
+#if defined(CONFIG_WATCHDOG)
+	vWatchdogEnable();
+#endif
+
 #ifdef SHOW_LATENCY
 	start_suspend_time = timere_read_us();
 #endif
@@ -105,6 +110,10 @@ void str_hw_disable(void)
 #endif
 	vRestoreGpioIrqReg();
 	rtc_disable_irq();
+
+#if defined(CONFIG_WATCHDOG)
+	vWatchdogDisable();
+#endif
 }
 
 u32 str_power_on(int shutdown_flag)

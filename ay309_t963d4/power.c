@@ -22,6 +22,7 @@
 #include "wifi_bt_wake.h"
 #endif
 #include "power.h"
+#include "watchdog.h"
 #include "mailbox-api.h"
 #include "hdmi_cec.h"
 #include "hdmirx_wake.h"
@@ -71,6 +72,11 @@ static void *xMboxVadWakeup(void *msg)
 void str_hw_init(void)
 {
 	int ret;
+
+#if defined(CONFIG_WATCHDOG)
+	vWatchdogEnable();
+#endif
+
 	/*enable device & wakeup source interrupt*/
 	vIRInit(MODE_HARD_NEC, GPIOD_5, PIN_FUNC1, prvPowerKeyList, ARRAY_SIZE(prvPowerKeyList),
 		vIRHandler);
@@ -124,6 +130,10 @@ void str_hw_disable(void)
 #ifdef CONFIG_HDMIRX_PLUGIN_WAKEUP
 	if (REG32(TOP_EDID_RAM_OVR0_DATA) & 0x1)
 		hdmirx_GpioIRQFree();
+#endif
+
+#if defined(CONFIG_WATCHDOG)
+	vWatchdogDisable();
 #endif
 }
 

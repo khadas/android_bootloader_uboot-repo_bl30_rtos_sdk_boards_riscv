@@ -25,5 +25,6 @@ config BOARD_AY301_T963D4
 	select HDMIRX
 	select PM
 	select WIFI_BT_WAKE
+	select WATCHDOG
 	help
 	  Enable Amlogic AY301 Board.

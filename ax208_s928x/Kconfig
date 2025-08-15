@@ -23,5 +23,6 @@ config BOARD_AX208_S928X
 	select ETHERNET
 	select VRTC
 	select VERSION_FULL_INFO
+	select WATCHDOG
 	help
 	  Enable Amlogic AX208 Board.

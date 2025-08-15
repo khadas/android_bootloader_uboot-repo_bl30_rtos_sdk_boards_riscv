@@ -30,5 +30,6 @@ config BOARD_BS309_T963D5
 	select PM
 	select WIFI_BT_WAKE
 	select BL30_LOG_SAVE
+	select WATCHDOG
 	help
 	  Enable Amlogic BS309_T963D5 Board.

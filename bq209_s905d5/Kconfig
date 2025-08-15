@@ -23,5 +23,6 @@ config BOARD_BQ209_S905D5
 	select ETHERNET_CFG
 	select VRTC
 	select VERSION_FULL_INFO
+	select WATCHDOG
 	help
 	  Enable Amlogic BQ209_S905D5 Board.

@@ -22,6 +22,7 @@
 #include "wifi_bt_wake.h"
 #endif
 #include "power.h"
+#include "watchdog.h"
 #include "mailbox-api.h"
 #include "suspend_debug.h"
 #if BL30_SUSPEND_DEBUG_EN
@@ -68,6 +69,10 @@ static void vIRHandler(struct IRPowerKey *pkey)
 void str_hw_init(void)
 {
 	int ret;
+
+#if defined(CONFIG_WATCHDOG)
+	vWatchdogEnable();
+#endif
 
 #if BL30_SUSPEND_DEBUG_EN
 	enter_func_print();
@@ -154,6 +159,10 @@ void str_hw_disable(void)
 
 #if BL30_SUSPEND_DEBUG_EN
 	exit_func_print();
+#endif
+
+#if defined(CONFIG_WATCHDOG)
+	vWatchdogDisable();
 #endif
 }
 

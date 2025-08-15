@@ -24,5 +24,6 @@ config BOARD_AX209_S928X
 	select ETHERNET_CFG
 	select VRTC
 	select VERSION_FULL_INFO
+	select WATCHDOG
 	help
 	  Enable Amlogic AX209 Board.

@@ -22,5 +22,6 @@ config BOARD_BC303_T968D4
 	select ETHERNET
 	select VRTC
 	select VERSION_FULL_INFO
+	select WATCHDOG
 	help
 	  Enable Amlogic BC303 Board.

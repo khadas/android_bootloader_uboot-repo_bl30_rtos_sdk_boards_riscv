@@ -29,5 +29,6 @@ config BOARD_BU309_T966D5
 	select VERSION_FULL_INFO
 	select HDMIRX
 	select PM
+	select WATCHDOG
 	help
 	  Enable Amlogic BU309_T966D5 Board.

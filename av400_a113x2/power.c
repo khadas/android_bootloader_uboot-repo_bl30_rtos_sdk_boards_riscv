@@ -20,6 +20,7 @@
 #include "vad_suspend.h"
 #include "wakeup.h"
 #include "power.h"
+#include "watchdog.h"
 #include "mailbox-api.h"
 #include "rtc.h"
 #include "suspend_debug.h"
@@ -78,6 +79,10 @@ static void *xMboxVadWakeup(void *msg)
 
 void str_hw_init(void)
 {
+#if defined(CONFIG_WATCHDOG)
+	vWatchdogEnable();
+#endif
+
 #ifdef SHOW_LATENCY
 	start_suspend_time = timere_read_us();
 #endif
@@ -145,6 +150,10 @@ void str_hw_disable(void)
 
 #if BL30_SUSPEND_DEBUG_EN
 	exit_func_print();
+#endif
+
+#if defined(CONFIG_WATCHDOG)
+	vWatchdogDisable();
 #endif
 }
 

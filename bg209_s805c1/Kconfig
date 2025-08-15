@@ -22,5 +22,6 @@ config BOARD_BG209_S805C1
 	select VRTC
 	select HWSPINLOCK
 	select VERSION_FULL_INFO
+	select WATCHDOG
 	help
 	  Enable Amlogic BG209_S805C1 Board.

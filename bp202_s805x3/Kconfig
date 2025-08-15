@@ -23,6 +23,6 @@ config BOARD_BP202_S805X3
 	select VRTC
 	select VERSION_FULL_INFO
 	select WIFI_BT_WAKE
-
+	select WATCHDOG
 	help
 	  Enable Amlogic BP202_S805X3 Board.

@@ -28,5 +28,6 @@ config BOARD_BR301_T950D5
 	select HDMIRX
 	select PM
 	select WIFI_BT_WAKE
+	select WATCHDOG
 	help
 	  Enable Amlogic BR301_T950D5 Board.
