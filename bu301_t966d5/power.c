@@ -17,6 +17,9 @@
 #include "pwm_plat.h"
 #include "keypad.h"
 #include "timer_source.h"
+#if CONFIG_WIFI_BT_WAKE
+#include "wifi_bt_wake.h"
+#endif
 #include "wakeup.h"
 #include "power.h"
 #include "mailbox-api.h"
