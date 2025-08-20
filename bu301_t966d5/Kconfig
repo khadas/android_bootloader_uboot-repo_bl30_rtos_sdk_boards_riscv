@@ -27,7 +27,7 @@ config BOARD_BU301_T966D5
 	select VRTC
 #	select HWSPINLOCK
 	select VERSION_FULL_INFO
-#	select HDMIRX
+	select HDMIRX
 	select PM
 	help
 	  Enable Amlogic BU301_T966D5 Board.

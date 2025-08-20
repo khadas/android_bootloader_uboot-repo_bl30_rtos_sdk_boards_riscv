@@ -30,7 +30,7 @@
 #include "suspend_debug_t6x.h"
 #endif
 #include "suspend_err.h"
-// #define CONFIG_HDMIRX_PLUGIN_WAKEUP
+#define CONFIG_HDMIRX_PLUGIN_WAKEUP
 
 #define PWR_STATE_WAIT_ON	16
 
@@ -145,7 +145,7 @@ void str_hw_init(void)
 
 #ifdef CONFIG_HDMIRX_PLUGIN_WAKEUP
 	/*ctrl of 5v wake up*/
-	if (REG32(TOP_EDID_RAM_OVR0_DATA) & 0x1)
+	if (REG32(TOP_EDID_RAM_OVR0_DATA_T3X) & 0x1)
 		hdmirx_GpioIRQRegister();
 #endif
 #if BL30_SUSPEND_DEBUG_EN
@@ -184,7 +184,7 @@ void str_hw_disable(void)
 
 #ifdef CONFIG_HDMIRX_PLUGIN_WAKEUP
 	/*ctrl of 5v wake up*/
-	if (REG32(TOP_EDID_RAM_OVR0_DATA) & 0x1)
+	if (REG32(TOP_EDID_RAM_OVR0_DATA_T3X) & 0x1)
 		hdmirx_GpioIRQFree();
 #endif
 
