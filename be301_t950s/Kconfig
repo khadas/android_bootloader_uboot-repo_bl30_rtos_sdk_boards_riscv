@@ -23,5 +23,6 @@ config BOARD_BE301_T950S
 	select IR
 	select ETHERNET
 	select VERSION_FULL_INFO
+	select WIFI_BT_WAKE
 	help
 	  Enable Amlogic BE301_T950S Board.
