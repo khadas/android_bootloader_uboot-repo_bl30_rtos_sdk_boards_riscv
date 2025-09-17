@@ -9,8 +9,8 @@
 
 #include <gpio.h>
 
-#define ETH_WAKEUP_GPIO_NUM		GPIOZ_14
-#define ETH_WAKEUP_EDGE			IRQF_TRIGGER_FALLING
+#define ETH_DRAM_ADDR			0x14000000	/* Reserved */
+#define ETH_DRAM_SIZE			0x2400		/* 9 KBytes */
 
 #endif /* __ETH_CFG_H_ */
 
