@@ -26,6 +26,7 @@
 #include "meson_i2c_slave.h"
 #include "uart.h"
 #include "suspend_err.h"
+#include "stick_mem.h"
 
 /*#define SHOW_LATENCY */
 
@@ -63,6 +64,7 @@ static void vIRHandler(struct IRPowerKey *pkey)
 #ifdef SHOW_LATENCY
 	start_resume_time = timere_read_us();
 #endif
+	stick_mem_write(STICK_IR_WAKEUP_KEY, pkey->code);
 	STR_Wakeup_src_Queue_Send_FromISR(buf);
 };
 
