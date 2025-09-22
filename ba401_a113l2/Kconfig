@@ -25,6 +25,7 @@ config BOARD_BA401_A113L2
 	select ETHERNET
 	select RTC
 	select VERSION_FULL_INFO
+	select WIFI_BT_WAKE
 	select RTC_STORAGE_FORMAT_GRAY
 	help
 	  Enable Amlogic BA401 Board.
