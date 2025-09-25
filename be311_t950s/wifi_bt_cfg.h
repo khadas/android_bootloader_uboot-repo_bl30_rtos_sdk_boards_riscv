@@ -19,6 +19,10 @@ extern "C" {
 #define WIFI_WAKE_HOST GPIOAO_4
 #define WIFI_PWREN GPIOAO_5
 
+#define BT_WAKE_CFG 1
+#define BT_WAKE_HOST GPIOAO_11
+#define BT_EN GPIOAO_3
+
 #endif
 
 #ifdef __cplusplus
