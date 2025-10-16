@@ -15,6 +15,9 @@
 #include "vrtc.h"
 #include "hw_business.h"
 #include "ir.h"
+#if CONFIG_HWCRYPTO
+#include "hwcrypto.h"
+#endif
 
 void hw_business_process(void)
 {
@@ -28,5 +31,8 @@ void hw_business_process(void)
 	create_str_task();
 #ifdef CONFIG_LEDS
 	xLedsStateInit();
+#endif
+#if CONFIG_HWCRYPTO
+	vVDMAInit();
 #endif
 }
