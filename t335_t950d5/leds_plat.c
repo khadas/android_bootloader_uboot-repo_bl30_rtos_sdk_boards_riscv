@@ -51,7 +51,7 @@ struct LedDevice MesonLeds[] = {
 		.name = "sys_led",
 		.pwm_chip_id = PWM_C,
 		.hardware_id = MESON_PWM_INVALID,
-		.polarity = LED_POLARITY_POSITIVE,
+		.polarity = LED_POLARITY_INVERT,
 		.breathtime = 0,
 	},
 };
