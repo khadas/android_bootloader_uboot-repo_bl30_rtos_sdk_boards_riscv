@@ -15,6 +15,10 @@
 #include "suspend.h"
 #include "rtc.h"
 
+#ifdef CONFIG_BT_CLOCK_SYNC
+#include "bt_clock_sync.h"
+#endif
+
 void hw_business_process(void)
 {
 	iUartInit();
@@ -26,5 +30,8 @@ void hw_business_process(void)
 	create_str_task();
 #ifdef CONFIG_LEDS
 	xLedsStateInit();
+#endif
+#ifdef CONFIG_BT_CLOCK_SYNC
+	bt_clock_sync_init();
 #endif
 }
