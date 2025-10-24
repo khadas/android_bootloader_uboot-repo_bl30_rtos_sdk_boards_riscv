@@ -73,6 +73,7 @@ void str_hw_init(void)
 	int ret;
 
 #if defined(CONFIG_WATCHDOG)
+	vSetWdtFlag();
 	vWatchdogEnable();
 #endif
 
@@ -116,6 +117,7 @@ void str_hw_disable(void)
 
 #if defined(CONFIG_WATCHDOG)
 	vWatchdogDisable();
+	vClrWdtFlag();
 #endif
 }
 
