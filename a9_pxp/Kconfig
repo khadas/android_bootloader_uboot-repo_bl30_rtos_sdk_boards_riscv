@@ -24,6 +24,8 @@ config BOARD_A9_PXP
 	select RTC
 	select VERSION_FULL_INFO
 	select WIFI_BT_WAKE
+	select SPI
+	#select SPI_TEST
 
 	help
 	  Enable Amlogic A9_PXP Board.

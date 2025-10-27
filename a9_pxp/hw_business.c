@@ -16,6 +16,12 @@
 #include "hw_business.h"
 #include "ir.h"
 
+#ifdef CONFIG_SPI_TEST
+#include "spi_plat.h"
+TaskHandle_t SpiMasterTestTaskHandler;
+TaskHandle_t SpiSlaveTestTaskHandler;
+#endif
+
 void hw_business_process(void)
 {
 #ifdef CONFIG_UART
@@ -48,5 +54,12 @@ void hw_business_process(void)
 
 #ifdef CONFIG_LEDS
 	xLedsStateInit();
+#endif
+
+#ifdef CONFIG_SPI_TEST
+	xTaskCreate(vSpiSlaveTestTask, "SpiSlave", configMINIMAL_STACK_SIZE,
+		 NULL, 4, &SpiSlaveTestTaskHandler);
+	xTaskCreate(vSpiMasterTestTask, "SpiMaster", configMINIMAL_STACK_SIZE,
+		 NULL, 4, &SpiMasterTestTaskHandler);
 #endif
 }
