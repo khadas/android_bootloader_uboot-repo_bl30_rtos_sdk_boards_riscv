@@ -17,7 +17,8 @@
 #include "ir.h"
 
 #ifdef CONFIG_SPI_TEST
-#include "spi_plat.h"
+extern void vSpiMasterTestTask(void *param);
+extern void vSpiSlaveTestTask(void *param);
 TaskHandle_t SpiMasterTestTaskHandler;
 TaskHandle_t SpiSlaveTestTaskHandler;
 #endif
