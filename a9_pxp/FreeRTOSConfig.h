@@ -13,7 +13,13 @@
 
 #define configUSE_PREEMPTION 1
 #define configUSE_PORT_OPTIMISED_TASK_SELECTION 0
-#define configUSE_TICKLESS_IDLE 0
+#define configUSE_TICKLESS_IDLE 1
+#if (configUSE_TICKLESS_IDLE == 1) && (defined CONFIG_AO_TICKLESS_TIMER_FREQ_SWITCH)
+extern inline void vPreSleepProcessing(uint32_t xModifiableIdleTime);
+extern inline void vPostSleepProcessing(uint32_t xExpectedIdleTime);
+#define configPRE_SLEEP_PROCESSING(x) vPreSleepProcessing(x)
+#define configPOST_SLEEP_PROCESSING(x) vPostSleepProcessing(x)
+#endif
 #ifdef CONFIG_TIMEBASE_MTIME
 #define configCPU_CLOCK_HZ 1000000 //Use AO Internal Timer div48 as Tick
 #else
@@ -43,7 +49,7 @@
 #define configAPPLICATION_ALLOCATED_HEAP 0
 
 /* Hook function related definitions. */
-#define configUSE_IDLE_HOOK 1
+#define configUSE_IDLE_HOOK 0
 #define configUSE_TICK_HOOK 0
 #define configCHECK_FOR_STACK_OVERFLOW 2
 #define configUSE_MALLOC_FAILED_HOOK 1
