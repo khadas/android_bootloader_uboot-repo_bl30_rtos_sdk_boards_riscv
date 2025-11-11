@@ -191,9 +191,12 @@ u32 str_power_on(int shutdown_flag)
 		VDDCPU_on();
 
 		/***set vdd_ee val***/
-		ret = vPwmMesonsetvoltage(VDDEE_VOLT, vdd_ee);
-		if (ret < 0) {
-			return PWR_ERROR_VDDEE;
+		if (ddr_is_asr_mode) {
+			printf("DDR asr,skip ee ctrl\n");
+		} else {
+			ret = vPwmMesonsetvoltage(VDDEE_VOLT, vdd_ee);
+			if (ret < 0)
+				return PWR_ERROR_VDDEE;
 		}
 
 		VCC3V3_CSI_DVB_on();
@@ -231,14 +234,16 @@ u32 str_power_off(int shutdown_flag)
 		if (shutdown_flag)
 			VCC_5V_HDMI_off();
 		/***set vdd_ee val***/
-		vdd_ee = vPwmMesongetvoltage(VDDEE_VOLT);
-		if (vdd_ee < 0) {
-			return PWR_ERROR_VDDEE;
-		}
+		if (ddr_is_asr_mode) {
+			printf("DDR asr,skip ee ctrl\n");
+		} else {
+			vdd_ee = vPwmMesongetvoltage(VDDEE_VOLT);
+			if (vdd_ee < 0)
+				return PWR_ERROR_VDDEE;
 
-		ret = vPwmMesonsetvoltage(VDDEE_VOLT, 710);
-		if (ret < 0) {
-			return PWR_ERROR_VDDEE;
+			ret = vPwmMesonsetvoltage(VDDEE_VOLT, 710);
+			if (ret < 0)
+				return PWR_ERROR_VDDEE;
 		}
 
 		/***power off A510 vdd_cpu***/
