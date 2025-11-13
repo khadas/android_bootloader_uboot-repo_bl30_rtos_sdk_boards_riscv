@@ -34,7 +34,7 @@ struct LedDevice MesonLeds[] = {
 		.type = LED_TYPE_PWM,
 		.name = "sys_led",
 		.hardware_id = MESON_PWM_INVALID,
-		.pwm_chip_id = PWM_C,//after s7 soc, only use chip id
+		.pwm_chip_id = PWM_G,//after s7 soc, only use chip id
 		.polarity = LED_POLARITY_POSITIVE,
 		.breathtime = 0,
 	},
@@ -70,5 +70,5 @@ int32_t vLedPlatInit(int32_t **stickmem)
 int32_t vLedPinmuxInit(void)
 {
 	/* set pinmux */
-	return xPinmuxSet(GPIOF_4, PIN_FUNC1);
+	return xPinmuxSet(GPIOD_11, PIN_FUNC2);
 }
