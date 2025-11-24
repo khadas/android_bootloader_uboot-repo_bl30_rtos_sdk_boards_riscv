@@ -30,6 +30,9 @@
 #include "stick_mem.h"
 #include "dsp.h"
 #include "hdmi_cec.h"
+#include "ao_domain_ress.h"
+
+#define PXP_ENV 1
 
 GE_GPIO_CTRL(VCC3V3_CSI_DVB, GPIO_INVALID, INVERT) // TODO: module owner must check!
 GE_GPIO_CTRL(VCC_5V, GPIOH_7, NOINVERT)
@@ -66,6 +69,14 @@ static void vIRHandler(struct IRPowerKey *pkey)
 
 void str_hw_init(void)
 {
+#if (!PXP_ENV)
+	int ret;
+#endif
+
+#if (PXP_ENV)
+	printf("%s:Run in PXP env, return directly..\n", __func__);
+	return;
+#endif
 #if BL30_SUSPEND_DEBUG_EN
 	enter_func_print();
 	/*enable device & wakeup source interrupt*/
@@ -106,7 +117,6 @@ void str_hw_init(void)
 #endif
 
 	vDSPVadWakeupInit();
-
 #if BL30_SUSPEND_DEBUG_EN
 	exit_func_print();
 #endif
@@ -116,6 +126,11 @@ void str_hw_disable(void)
 {
 #if BL30_SUSPEND_DEBUG_EN
 	enter_func_print();
+#endif
+
+#if (PXP_ENV)
+	printf("%s:Run in PXP env, return directly..\n", __func__);
+	return;
 #endif
 	/*disable wakeup source interrupt*/
 #if BL30_SUSPEND_DEBUG_EN
@@ -214,6 +229,8 @@ static u32 vddee_and_vddddr_ctrl(int is_suspend)
 u32 str_power_on(int shutdown_flag)
 {
 	u32 ret = 0;
+
+#if (!PXP_ENV)
 	(void)shutdown_flag;
 #if BL30_SUSPEND_DEBUG_EN
 	enter_func_print();
@@ -239,12 +256,26 @@ u32 str_power_on(int shutdown_flag)
 	show_pwm_regs();
 	exit_func_print();
 #endif
+#else
+	(void)vddee_and_vddddr_ctrl;
+	(void) shutdown_flag;
+	printf("%s:Run in PXP env, return directly..\n", __func__);
+	ao_domain_resume(0);
+	return 0;
+#endif
 	return ret;
 }
 
 u32 str_power_off(int shutdown_flag)
 {
 	u32 ret = 0;
+
+#if (PXP_ENV)
+	(void) shutdown_flag;
+	printf("%s:Run in PXP env, return directly..\n", __func__);
+	ao_domain_suspend(0);
+	return 0;
+#else
 	(void)shutdown_flag;
 #if BL30_SUSPEND_DEBUG_EN
 	enter_func_print();
@@ -269,6 +300,7 @@ u32 str_power_off(int shutdown_flag)
 	dump_cpu_fsm_regs();
 	show_pwm_regs();
 	exit_func_print();
+#endif
 #endif
 	return ret;
 }
