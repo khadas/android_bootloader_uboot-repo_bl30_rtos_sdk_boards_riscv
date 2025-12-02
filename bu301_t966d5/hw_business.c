@@ -16,6 +16,9 @@
 #include "vrtc.h"
 #include "hwspinlock.h"
 #include "ir.h"
+#ifdef CONFIG_ALIVE_CHECK
+#include "alive_check.h"
+#endif
 
 void hw_business_process(void)
 {
@@ -34,5 +37,8 @@ void hw_business_process(void)
 #endif
 #ifdef CONFIG_LEDS
 	xLedsStateInit();
+#endif
+#ifdef CONFIG_ALIVE_CHECK
+	vARMAliveCheckInit();
 #endif
 }

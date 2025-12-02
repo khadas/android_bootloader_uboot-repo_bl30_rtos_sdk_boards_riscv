@@ -31,5 +31,6 @@ config BOARD_BU301_T966D5
 	select PM
 	select WIFI_BT_WAKE
 	select WATCHDOG
+	select ALIVE_CHECK
 	help
 	  Enable Amlogic BU301_T966D5 Board.
