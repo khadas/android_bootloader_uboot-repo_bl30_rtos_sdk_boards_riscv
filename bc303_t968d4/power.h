@@ -7,6 +7,8 @@
 #ifndef __POWER_H__
 #define __POWER_H__
 
+#include "common.h"
+
 void str_hw_init(void);
 
 void str_hw_disable(void);

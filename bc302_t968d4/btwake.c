@@ -14,11 +14,12 @@
 #include "queue.h" /* RTOS queue related API prototypes. */
 #include "timers.h" /* Software timer related API prototypes. */
 #include "semphr.h" /* Semaphore related API prototypes. */
+#include "power.h"
 
 #define BT_WAKE_HOST GPIOD_8 //bt_wake_host pin
 #define INFO(fmt, args...) printf("[%s] " fmt "\n", __func__, ##args)
 
-void Bt_IRQHandle(void)
+static void Bt_IRQHandle(void)
 {
 	uint32_t buf[4] = { 0 };
 
