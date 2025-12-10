@@ -14,6 +14,7 @@
 #include "gpio.h"
 #include "task.h"
 #include "spi.h"
+#include "spi_plat.h"
 
 #define SPICC_CTS_FCLK_DIV2	4
 #define SPICC_CTS_DIV_5		4

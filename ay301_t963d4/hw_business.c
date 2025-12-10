@@ -20,14 +20,9 @@
 #include "keypad.h"
 #if CONFIG_SPI
 #include "spi.h"
+#include "spi_plat.h"
 #endif
 
-#if CONFIG_SPI
-extern void vSpicc1Init(void);
-#if CONFIG_SPI_TEST
-extern void vSpicc1Test(void);
-#endif
-#endif
 
 void hw_business_process(void)
 {

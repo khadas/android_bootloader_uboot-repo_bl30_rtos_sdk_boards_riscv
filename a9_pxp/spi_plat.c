@@ -13,6 +13,7 @@
 #include "common.h"
 #include "task.h"
 #include "spi.h"
+#include "spi_plat.h"
 
 static int xSpiMemCmp(void *src1, void *src2, int len)
 {
@@ -49,7 +50,7 @@ static void vSpiMemSet(void *dest, u8 val, int len, u8 step)
 	}
 }
 
-void vSpisg0BoardInit(void)
+static void vSpisg0BoardInit(void)
 {
 	uint32_t val;
 
@@ -63,7 +64,7 @@ void vSpisg0BoardInit(void)
 	REG32(PADCTRL_PIN_MUX_REGAO_0) = val;
 }
 
-void vSpisg1BoardInit(void)
+static void vSpisg1BoardInit(void)
 {
 	uint32_t val;
 
@@ -77,9 +78,9 @@ void vSpisg1BoardInit(void)
 	REG32(PADCTRL_PIN_MUX_REGAO_0) = val;
 }
 
-void vSpiTest(xSpiMaster_t xBusId, BaseType_t xIsSlave)
+static void vSpiTest(xSpiMaster_t xBusId, BaseType_t xIsSlave)
 {
-	uint8_t *psName = (xIsSlave == pdTRUE) ? "slave" : "master";
+	char *psName = (xIsSlave == pdTRUE) ? "slave" : "master";
 	xSpiDevice_t *dev;
 	xSpiMessage_t msg;
 	u8 dout[260], din[260];
@@ -122,6 +123,7 @@ void vSpiTest(xSpiMaster_t xBusId, BaseType_t xIsSlave)
 
 void vSpiMasterTestTask(void *param)
 {
+	(void)param;
 	vSpisg0BoardInit();
 	vSpiTest(SPI0, pdFALSE);
 	vTaskDelete(NULL);
@@ -129,6 +131,7 @@ void vSpiMasterTestTask(void *param)
 
 void vSpiSlaveTestTask(void *param)
 {
+	(void)param;
 	vSpisg1BoardInit();
 	vSpiTest(SPI1, pdTRUE);
 	vTaskDelete(NULL);
