@@ -25,23 +25,23 @@
 #define ADC_KEY_ID_ESC 523
 #define ADC_KEY_ID_HOME 524
 
-static void vGpioKeyCallBack(struct xReportEvent event)
-{
-	uint32_t buf[4] = { 0 };
-
-	switch (event.ulCode) {
-	case GPIO_KEY_ID_WIFI_WAKE:
-		buf[0] = POWER_KEY_WAKEUP;
-		STR_Wakeup_src_Queue_Send_FromISR(buf);
-		wakeup_dsp();
-		break;
-	default:
-		break;
-	}
-
-	printf("GPIOKEY: EVENT 0x%x,%d,%d\n", event.event, event.ulCode,
-	       event.responseTime);
-}
+//static void vGpioKeyCallBack(struct xReportEvent event)
+//{
+//	uint32_t buf[4] = { 0 };
+//
+//	switch (event.ulCode) {
+//	case GPIO_KEY_ID_WIFI_WAKE:
+//		buf[0] = POWER_KEY_WAKEUP;
+//		STR_Wakeup_src_Queue_Send_FromISR(buf);
+//		wakeup_dsp();
+//		break;
+//	default:
+//		break;
+//	}
+//
+//	printf("GPIOKEY: EVENT 0x%x,%d,%d\n", event.event, event.ulCode,
+//	       event.responseTime);
+//}
 
 static void vAdcKeyCallBack(struct xReportEvent event)
 {
