@@ -21,30 +21,31 @@
 
 #define ADC_KEY_ID_MENU 520
 
-static void vGpioKeyCallBack(struct xReportEvent event)
-{
-	uint32_t buf[4] = { 0 };
-#ifdef KEYPAD_USED
-	switch (event.ulCode) {
-#ifdef CONFIG_WIFI_WAKEUP
-	case GPIO_KEY_ID_WIFI_WAKE:
-		buf[0] = WIFI_WAKEUP;
-		STR_Wakeup_src_Queue_Send_FromISR(buf);
-		wakeup_dsp();
-		break;
-#endif
-	case GPIO_KEY_ID_POWER:
-		buf[1] = POWER_KEY_WAKEUP;
-		STR_Wakeup_src_Queue_Send_FromISR(buf);
-		wakeup_dsp();
-		break;
-	default:
-		break;
-	}
-#endif
-	printf("GPIOKEY: EVENT 0x%x,%d,%d\n", event.event, event.ulCode,
-	       event.responseTime);
-}
+//static void vGpioKeyCallBack(struct xReportEvent event)
+//{
+//#ifdef KEYPAD_USED
+//	uint32_t buf[4] = { 0 };
+//
+//	switch (event.ulCode) {
+//#ifdef CONFIG_WIFI_WAKEUP
+//	case GPIO_KEY_ID_WIFI_WAKE:
+//		buf[0] = WIFI_WAKEUP;
+//		STR_Wakeup_src_Queue_Send_FromISR(buf);
+//		wakeup_dsp();
+//		break;
+//#endif
+//	case GPIO_KEY_ID_POWER:
+//		buf[1] = POWER_KEY_WAKEUP;
+//		STR_Wakeup_src_Queue_Send_FromISR(buf);
+//		wakeup_dsp();
+//		break;
+//	default:
+//		break;
+//	}
+//#endif
+//	printf("GPIOKEY: EVENT 0x%x,%d,%d\n", event.event, event.ulCode,
+//	       event.responseTime);
+//}
 
 static void vAdcKeyCallBack(struct xReportEvent event)
 {
