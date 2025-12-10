@@ -8,5 +8,6 @@
 #define __hW_BUSINESS_H__
 
 void hw_business_process(void);
+void aocpu_bringup_finished(void);
 
 #endif

@@ -18,7 +18,7 @@
 #include "riscv_encoding.h"
 #include "mailbox-api.h"
 #include "irq.h"
-
+#include "fsm.h"
 
 enum PM_E {
 	PM_CPU_PWR,
