@@ -33,8 +33,6 @@
 #define VDDCPU_A76_GPIO	GPIO_TEST_N
 
 static int vdd_ee;
-static int vdddos_npu_vpu;
-static TaskHandle_t vadTask;
 
 static struct IRPowerKey prvPowerKeyList[] = {
 	{ 0xef10fe01, IR_NORMAL }, /* ref tv pwr */
@@ -60,19 +58,8 @@ static void vIRHandler(struct IRPowerKey *pkey)
 	STR_Wakeup_src_Queue_Send_FromISR(buf);
 };
 
-static void *xMboxVadWakeup(void *msg)
-{
-	uint32_t buf[4] = { 0 };
-
-	buf[0] = VAD_WAKEUP;
-	STR_Wakeup_src_Queue_Send(buf);
-
-	return NULL;
-}
-
 void str_hw_init(void)
 {
-	int ret;
 	/*enable device & wakeup source interrupt*/
 	vIRInit(MODE_HARD_NEC, GPIOD_5, PIN_FUNC1, prvPowerKeyList, ARRAY_SIZE(prvPowerKeyList),
 		vIRHandler);

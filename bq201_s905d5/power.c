@@ -70,20 +70,8 @@ static void vIRHandler(struct IRPowerKey *pkey)
 	STR_Wakeup_src_Queue_Send_FromISR(buf);
 };
 
-static void *xMboxVadWakeup(void *msg)
-{
-	uint32_t buf[4] = { 0 };
-
-	buf[0] = VAD_WAKEUP;
-	STR_Wakeup_src_Queue_Send(buf);
-
-	return NULL;
-}
-
 void str_hw_init(void)
 {
-	int ret;
-
 #if defined(CONFIG_WATCHDOG)
 	vSetWdtFlag();
 	vWatchdogEnable();
@@ -185,7 +173,7 @@ static u32 __vddee_and_vddddr_ctrl(int *cur_vol, int target)
 {
 	int ret;
 	int ee_vol, ddr_vol;
-	int step, remain, loop;
+	int step;
 
 	/* 1. If VDD_DDR does not exist, only set the vol of vddee */
 	ee_vol = vPwmMesongetvoltage(VDDEE_VOLT);

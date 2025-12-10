@@ -68,8 +68,6 @@ static void vIRHandler(struct IRPowerKey *pkey)
 
 void str_hw_init(void)
 {
-	int ret;
-
 #if defined(CONFIG_WATCHDOG)
 	vSetWdtFlag();
 	vWatchdogEnable();
@@ -174,7 +172,7 @@ static u32 __vddee_and_vddddr_ctrl(int *cur_vol, int target)
 {
 	int ret;
 	int ee_vol, ddr_vol;
-	int step, remain, loop;
+	int step;
 
 	/* 1. If VDD_DDR does not exist, only set the vol of vddee */
 	ee_vol = vPwmMesongetvoltage(VDDEE_VOLT);
