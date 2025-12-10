@@ -34,7 +34,6 @@
 
 static int vdd_ee;
 static int vdd_cpu;
-static TaskHandle_t vadTask;
 
 static struct IRPowerKey prvPowerKeyList[] = {
 	{ 0xef10fe01, IR_NORMAL }, /* ref tv pwr */
@@ -68,20 +67,8 @@ static void vIRHandler(struct IRPowerKey *pkey)
 	STR_Wakeup_src_Queue_Send_FromISR(buf);
 };
 
-static void *xMboxVadWakeup(void *msg)
-{
-	uint32_t buf[4] = { 0 };
-
-	buf[0] = VAD_WAKEUP;
-	STR_Wakeup_src_Queue_Send(buf);
-
-	return NULL;
-}
-
 void str_hw_init(void)
 {
-	int ret;
-
 #if defined(CONFIG_WATCHDOG)
 	vSetWdtFlag();
 	vWatchdogEnable();
