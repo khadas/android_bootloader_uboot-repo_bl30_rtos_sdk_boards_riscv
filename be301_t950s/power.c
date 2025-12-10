@@ -24,7 +24,6 @@
 #endif
 
 static int vdd_ee;
-static int vdd_cpu;
 
 static struct IRPowerKey prvPowerKeyList[] = {
 	{ 0xef10fe01, IR_NORMAL }, /* ref tv pwr */

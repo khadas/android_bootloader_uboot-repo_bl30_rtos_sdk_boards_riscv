@@ -34,15 +34,11 @@
 #include "vrtc.h"
 // #define CONFIG_HDMIRX_PLUGIN_WAKEUP
 
-#if BL30_SUSPEND_DEBUG_EN
-static TaskHandle_t printTask;
-#endif
 
 #define PWR_STATE_WAIT_ON	16
 
 static int vdd_ee;
 static int vdd_cpu;
-static TaskHandle_t vadTask;
 
 static struct IRPowerKey prvPowerKeyList[] = {
 	{ 0xef10fe01, IR_NORMAL }, /* ref tv pwr */
@@ -68,29 +64,6 @@ static void vIRHandler(struct IRPowerKey *pkey)
 	STR_Wakeup_src_Queue_Send_FromISR(buf);
 };
 
-static void *xMboxVadWakeup(void *msg)
-{
-	uint32_t buf[4] = { 0 };
-
-	buf[0] = VAD_WAKEUP;
-	STR_Wakeup_src_Queue_Send(buf);
-
-	return NULL;
-}
-
-#if BL30_SUSPEND_DEBUG_EN
-void vPrintTask(void *pvParameters)
-{
-	/*make compiler happy*/
-	(void) pvParameters;
-
-	for ( ;; ) {
-		printf("vPTask1\n");
-		vTaskDelay(pdMS_TO_TICKS(TEST_TASK1_DELAY));
-	}
-}
-#endif
-
 void check_poweroff_status(void)
 {
 	const TickType_t xTimeout = pdMS_TO_TICKS(500);	//Set timeout duration to 500ms
@@ -114,8 +87,6 @@ void check_poweroff_status(void)
 
 void str_hw_init(void)
 {
-	int ret;
-
 #if BL30_SUSPEND_DEBUG_EN
 	enter_func_print();
 	/*enable device & wakeup source interrupt*/
