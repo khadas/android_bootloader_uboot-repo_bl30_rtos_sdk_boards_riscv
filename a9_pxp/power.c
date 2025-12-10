@@ -40,6 +40,7 @@ GE_GPIO_CTRL(VCC_5V_HDMI, GPIOH_6, NOINVERT)
 HIZ_GPIO_CTRL(VCC_5V_USB, GPIOH_8)
 GE_GPIO_CTRL(VDDCPU, GPIO_TEST_N, NOINVERT)
 
+#ifdef CONFIG_IR
 static struct IRPowerKey prvPowerKeyList[] = {
 	{ 0xef10fe01, IR_NORMAL }, /* ref tv pwr */
 	{ 0xba45bd02, IR_NORMAL }, /* small ir pwr */
@@ -64,11 +65,10 @@ static void vIRHandler(struct IRPowerKey *pkey)
 	/* do sth below  to wakeup*/
 	STR_Wakeup_src_Queue_Send_FromISR(buf);
 };
+#endif
 
 void str_hw_init(void)
 {
-	int ret;
-
 #if BL30_SUSPEND_DEBUG_EN
 	enter_func_print();
 	/*enable device & wakeup source interrupt*/
@@ -173,7 +173,7 @@ static u32 __vddee_and_vddddr_ctrl(int *cur_vol, int target)
 {
 	int ret;
 	int ee_vol, ddr_vol;
-	int step, remain, loop;
+	int step;
 
 	/* 1. If VDD_DDR does not exist, only set the vol of vddee */
 	ee_vol = vPwmMesongetvoltage(VDDEE_VOLT);
