@@ -47,6 +47,7 @@ riscv s6 bq201_s905d5 aocpu
 riscv s6 bq208_s905d5 aocpu
 riscv s6 bq209_s905d5 aocpu
 riscv s6 raman_ai_s905x5 aocpu
+riscv s6 adt5_s905x5 aocpu
 riscv t6d t6d_skt aocpu
 riscv t6d br301_t950d5 aocpu
 riscv t6d br309_t950d5 aocpu
