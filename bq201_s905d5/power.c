@@ -30,9 +30,6 @@
 #include "vrtc.h"
 #include "board_common.h"
 #include "stick_mem.h"
-#if CONFIG_WIFI_BT_WAKE
-#include "wifi_bt_wake.h"
-#endif
 
 #include "hdmi_cec.h"
 
@@ -110,17 +107,6 @@ void str_hw_init(void)
 		printf("skip SARADC wakeup\n");
 #endif
 
-#if CONFIG_WIFI_BT_WAKE
-#if BL30_SUSPEND_DEBUG_EN
-	if (!IS_EN(BL30_BT_WAKEUP_MASK))
-#endif
-		wifi_bt_wakeup_init();
-#if BL30_SUSPEND_DEBUG_EN
-	else
-		printf("skip BT wakeup\n");
-#endif
-#endif //CONFIG_WIFI_BT_WAKE
-
 #if BL30_SUSPEND_DEBUG_EN
 	exit_func_print();
 #endif
@@ -142,13 +128,6 @@ void str_hw_disable(void)
 #ifdef CONFIG_CEC_WAKEUP
 	vCECDeinit();
 #endif
-
-#if CONFIG_WIFI_BT_WAKE
-#if BL30_SUSPEND_DEBUG_EN
-	if (!IS_EN(BL30_BT_WAKEUP_MASK))
-#endif
-		wifi_bt_wakeup_deinit();
-#endif //CONFIG_WIFI_BT_WAKE
 
 #if BL30_SUSPEND_DEBUG_EN
 	if (!IS_EN(BL30_SARADC_WAKEUP_MASK))

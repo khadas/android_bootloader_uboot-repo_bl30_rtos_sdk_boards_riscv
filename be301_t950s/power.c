@@ -19,9 +19,6 @@
 #include "hdmi_cec.h"
 #include "power.h"
 #include "suspend_err.h"
-#if CONFIG_WIFI_BT_WAKE
-#include "wifi_bt_wake.h"
-#endif
 
 static int vdd_ee;
 
@@ -62,9 +59,6 @@ void str_hw_init(void)
 	vBackupAndClearGpioIrqReg();
 	vGpioIRQInit();
 	vKeyPadInit();
-#ifdef CONFIG_WIFI_BT_WAKE
-	wifi_bt_wakeup_init();
-#endif
 }
 
 void str_hw_disable(void)
@@ -77,9 +71,6 @@ void str_hw_disable(void)
 #endif
 	vKeyPadDeinit();
 	vRestoreGpioIrqReg();
-#ifdef CONFIG_WIFI_BT_WAKE
-	wifi_bt_wakeup_deinit();
-#endif
 }
 
 u32 str_power_on(int shutdown_flag)

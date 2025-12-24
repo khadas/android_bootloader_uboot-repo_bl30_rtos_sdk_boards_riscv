@@ -15,9 +15,6 @@
 #include "pwm.h"
 #include "pwm_plat.h"
 #include "keypad.h"
-#if CONFIG_WIFI_BT_WAKE
-#include "wifi_bt_wake.h"
-#endif
 #include "power.h"
 #include "stick_mem.h"
 #include "hdmirx_wake.h"
@@ -71,9 +68,6 @@ void str_hw_init(void)
 	if (REG32(TOP_EDID_RAM_OVR0_DATA_T5W) & 0x1)
 		hdmirx_GpioIRQRegister();
 #endif
-#if CONFIG_WIFI_BT_WAKE
-	wifi_bt_wakeup_init();
-#endif
 }
 
 void str_hw_disable(void)
@@ -83,9 +77,6 @@ void str_hw_disable(void)
 	vETHDeint();
 #ifdef CONFIG_CEC_WAKEUP
 	vCECDeinit();
-#endif
-#if CONFIG_WIFI_BT_WAKE
-	wifi_bt_wakeup_deinit();
 #endif
 	vKeyPadDeinit();
 	vRestoreGpioIrqReg();
