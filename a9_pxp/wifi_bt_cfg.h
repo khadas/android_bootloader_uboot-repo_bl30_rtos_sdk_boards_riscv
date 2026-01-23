@@ -20,7 +20,7 @@ extern "C" {
 #define WIFI_PWREN GPIOX_6
 
 #define BT_WAKE_CFG 1
-#define BT_WAKE_HOST GPIOX_18
+#define BT_WAKE_HOST GPIO_INVALID // TODO: module owner must check!
 #define BT_EN GPIOX_17
 
 #endif
