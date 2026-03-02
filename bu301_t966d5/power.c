@@ -190,28 +190,10 @@ u32 str_power_on(int shutdown_flag)
 		if (ret < 0)
 			err = PWR_ERROR_VDDEE;
 
-		/* set GPIOE_1(VDDCPU_PWM) pinmux to fun1(PWM_B) */
-		xPinmuxSet(GPIOE_1, PIN_FUNC1);
-
-		/* enable vddcpu PWM_B_EN */
-		REG32(PWM_MISC_REG_B) |= (1 << 0);
-
-		/* open vddcpu PWM B clk_en */
-		REG32(CLKCTRL_PWM_CLK_AB_CTRL) |= (1 << 24);
-
-		/***set vdd_cpu val***/
+		/***restore vdd_cpu val***/
 		ret = vPwmMesonsetvoltage(VDDCPU_VOLT, vdd_cpu);
 		if (ret < 0)
-			err =  PWR_ERROR_VDDCPU;
-
-		/***power on vdd_cpu VDDCPU_EN ***/
-		ret = xGpioSetDir(GPIOD_14, GPIO_DIR_OUT);
-		if (ret < 0)
-			err =  PWR_ERROR_VDDCPU;
-
-		ret = xGpioSetValue(GPIOD_14, GPIO_LEVEL_HIGH);
-		if (ret < 0)
-			err =  PWR_ERROR_VDDCPU;
+			err = PWR_ERROR_VDDCPU;
 
 		if (shutdown_flag) {
 			/***power on WOL&VAD*** vddq power issue*/
@@ -304,28 +286,10 @@ u32 str_power_off(int shutdown_flag)
 		if (vdd_cpu < 0)
 			err =  PWR_ERROR_VDDCPU;
 
-		/***power off vdd_cpu VDDCPU_EN ***/
-		ret = xGpioSetDir(GPIOD_14, GPIO_DIR_OUT);
+		/***set vdd_cpu val***/
+		ret = vPwmMesonsetvoltage(VDDCPU_VOLT, 890);
 		if (ret < 0)
 			err =  PWR_ERROR_VDDCPU;
-
-		ret = xGpioSetValue(GPIOD_14, GPIO_LEVEL_LOW);
-		if (ret < 0)
-			err =  PWR_ERROR_VDDCPU;
-
-		/* set GPIOE_1(VDDCPU_PWM) pinmux to fun(0)gpio */
-		xPinmuxSet(GPIOE_1, PIN_FUNC0);
-
-		/***set vddcpu pwm to input***/
-		ret = xGpioSetDir(GPIOE_1, GPIO_DIR_IN);
-		if (ret < 0)
-			err =  PWR_ERROR_VDDCPU;
-
-		/*disable vddcpu PWM B clk_en */
-		REG32(CLKCTRL_PWM_CLK_AB_CTRL) &= ~(1 << 24);
-
-		/* disable vddcpu PWM_B_EN */
-		REG32(PWM_MISC_REG_B) &= ~(1 << 0);
 
 		/***get vdd_ee val***/
 		vdd_ee = vPwmMesongetvoltage(VDDEE_VOLT);
