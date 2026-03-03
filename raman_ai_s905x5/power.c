@@ -220,7 +220,10 @@ u32 str_power_on(int shutdown_flag)
 #endif
 		VDDCPU_on();
 
-		ret = vddee_and_vddddr_ctrl(0);
+		if (ddr_is_asr_mode)
+			printf("DDR asr,skip ee ctrl\n");
+		else
+			ret = vddee_and_vddddr_ctrl(0);
 
 		VCC3V3_CSI_DVB_on();
 
@@ -257,7 +260,10 @@ u32 str_power_off(int shutdown_flag)
 		if (shutdown_flag)
 			VCC_5V_HDMI_off();
 
-		ret = vddee_and_vddddr_ctrl(1);
+		if (ddr_is_asr_mode)
+			printf("DDR asr,skip ee ctrl\n");
+		else
+			ret = vddee_and_vddddr_ctrl(1);
 
 		/***power off A510 vdd_cpu***/
 		VDDCPU_off();
