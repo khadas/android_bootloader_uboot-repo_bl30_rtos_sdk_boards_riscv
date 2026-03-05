@@ -29,5 +29,6 @@ config BOARD_BR301_T950D5
 	select PM
 	select WIFI_BT_WAKE
 	select WATCHDOG
+	select ALIVE_CHECK
 	help
 	  Enable Amlogic BR301_T950D5 Board.
