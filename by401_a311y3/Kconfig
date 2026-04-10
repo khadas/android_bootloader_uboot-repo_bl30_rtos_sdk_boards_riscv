@@ -1,0 +1,31 @@
+# Copyright (c) 2021-2022 Amlogic, Inc. All rights reserved.
+
+# SPDX-License-Identifier: MIT
+
+config BOARD_BY401_A311Y3
+	bool "Amlogic BY401_A311Y3 Board"
+	select SOC_A9
+	select BRINGUP
+	select LIBC_AML
+	select COMMON
+	select GET_VERSION
+	select UART
+	#select CEC
+	select MAILBOX
+	select STR
+	select GPIO
+	select KEY
+	select PWM
+	select TIMER_SOURCE
+	select SARADC
+	#select IR
+	#select ETHERNET
+	#select ETHERNET_CFG
+	select RTC
+	select VERSION_FULL_INFO
+	select WIFI_BT_WAKE
+	select SPI
+	#select SPI_TEST
+
+	help
+	  Enable Amlogic BY401_A311Y3 Board.
