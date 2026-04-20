@@ -13,10 +13,11 @@ ENTRY( _start )
 MEMORY
 {
     ram (rw) : ORIGIN = configMEM_START, LENGTH = configMEM_LEN
+    dma_buffer (rw) : ORIGIN = configDMA_BUFFER_START, LENGTH = configDMA_BUFFER_LEN
 }
 SECTIONS
 {
-    __stack_size = DEFINED(__stack_size) ? __stack_size : 2K;
+    __stack_size = DEFINED(__stack_size) ? __stack_size : 1K;
     .text :
     {
         . = ALIGN(4);
@@ -47,8 +48,13 @@ SECTIONS
     .stack :
     {
         PROVIDE( _stack = . );
- . = ALIGN(1024);
+        . = ALIGN(4);
         . += __stack_size;
         PROVIDE( _sp = . );
     } >ram
+    .dma_buffer :
+    {
+        _dma_buffer = .;
+        *(.dma_buffer*)
+    } > dma_buffer
 }
