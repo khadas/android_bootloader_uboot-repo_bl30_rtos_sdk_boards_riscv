@@ -30,6 +30,5 @@ config BOARD_BR309_T950D5
 	select PM
 	select WIFI_BT_WAKE
 	select WATCHDOG
-	select ALIVE_CHECK
 	help
 	  Enable Amlogic BR309_T950D5 Board.

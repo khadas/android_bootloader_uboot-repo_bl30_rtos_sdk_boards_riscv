@@ -18,9 +18,6 @@
 #include "ir.h"
 #include "watchkey.h"
 #include "keypad.h"
-#ifdef CONFIG_ALIVE_CHECK
-#include "alive_check.h"
-#endif
 
 void hw_business_process(void)
 {
@@ -41,8 +38,5 @@ void hw_business_process(void)
 	vKeyPadCreate();
 #ifdef CONFIG_LEDS
 	xLedsStateInit();
-#endif
-#ifdef CONFIG_ALIVE_CHECK
-	vARMAliveCheckInit();
 #endif
 }
