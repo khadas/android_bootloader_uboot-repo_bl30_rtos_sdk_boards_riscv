@@ -16,12 +16,12 @@ extern "C" {
 #if CONFIG_WIFI_BT_WAKE
 
 #define WIFI_WAKE_CFG 1
-#define WIFI_WAKE_HOST GPIOX_7
-#define WIFI_PWREN GPIOX_6
+#define WIFI_WAKE_HOST GPIOX_6
+#define WIFI_PWREN GPIOAO_11
 
 #define BT_WAKE_CFG 1
-#define BT_WAKE_HOST GPIO_INVALID // TODO: module owner must check!
-#define BT_EN GPIOX_17
+#define BT_WAKE_HOST GPIOX_16 // TODO: module owner must check!
+#define BT_EN GPIOAO_12
 
 #endif
 
