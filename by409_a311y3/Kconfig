@@ -10,7 +10,7 @@ config BOARD_BY409_A311Y3
 	select COMMON
 	select GET_VERSION
 	select UART
-	#select CEC
+	select CEC
 	select MAILBOX
 	select STR
 	select GPIO
