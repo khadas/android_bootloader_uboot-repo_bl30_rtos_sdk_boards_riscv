@@ -18,7 +18,7 @@ config BOARD_BY408_A311Y3
 	select PWM
 	select TIMER_SOURCE
 	select SARADC
-	#select IR
+	select IR
 	#select ETHERNET
 	#select ETHERNET_CFG
 	select RTC

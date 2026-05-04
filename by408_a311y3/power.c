@@ -83,7 +83,7 @@ void str_hw_init(void)
 	if (!IS_EN(BL30_IR_WAKEUP_MASK))
 #endif
 #ifdef CONFIG_IR
-		vIRInit(MODE_HARD_NEC, GPIOF_3, PIN_FUNC1, prvPowerKeyList,
+		vIRInit(MODE_HARD_NEC, GPIOD_5, PIN_FUNC1, prvPowerKeyList,
 			ARRAY_SIZE(prvPowerKeyList), vIRHandler);
 #endif
 #if BL30_SUSPEND_DEBUG_EN
