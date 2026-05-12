@@ -12,6 +12,7 @@ static inline void n##_on(void) \
 {							\
 	int ret;					\
 	printf("%s on, invert:%d\n", #n, is_invert);	\
+	xPinmuxSet(io, PIN_FUNC0);	\
 	ret = xGpioSetDir(io, GPIO_DIR_OUT);		\
 	if (ret < 0) {					\
 		printf("%s gpio dir fail\n", #n);	\
@@ -32,6 +33,7 @@ static inline void n##_off(void) \
 {							\
 	int ret;					\
 	printf("%s off, invert:%d\n", #n, is_invert);	\
+	xPinmuxSet(io, PIN_FUNC0);	\
 	ret = xGpioSetDir(io, GPIO_DIR_OUT);		\
 	if (ret < 0) {					\
 		printf("%s gpio dir fail\n", #n);	\

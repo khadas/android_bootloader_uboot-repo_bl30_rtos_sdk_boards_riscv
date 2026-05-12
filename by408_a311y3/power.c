@@ -31,14 +31,12 @@
 #include "dsp.h"
 #include "hdmi_cec.h"
 #include "ao_domain_ress.h"
+#include "meson-pm.h"
 
-#define PXP_ENV 1
-
-GE_GPIO_CTRL(VCC3V3_CSI_DVB, GPIO_INVALID, INVERT) // TODO: module owner must check!
-GE_GPIO_CTRL(VCC_5V, GPIOH_7, NOINVERT)
-GE_GPIO_CTRL(VCC_5V_HDMI, GPIOH_6, NOINVERT)
-HIZ_GPIO_CTRL(VCC_5V_USB, GPIO_INVALID) // TODO: module owner must check!
-GE_GPIO_CTRL(VDDCPU, GPIO_TEST_N, NOINVERT)
+//HIZ_GPIO_CTRL(VCC_5V_USB, GPIO_INVALID) // TODO: module owner must check!
+GE_GPIO_CTRL(VDDCPU, GPIOD_2, NOINVERT) // TODO: module owner must check!
+GE_GPIO_CTRL(VDDIO_C, GPIOD_12, NOINVERT) // TODO: module owner must check!
+GE_GPIO_CTRL(VDDEE, GPIO_TEST_N, NOINVERT)
 
 #ifdef CONFIG_IR
 static struct IRPowerKey prvPowerKeyList[] = {
@@ -69,14 +67,6 @@ static void vIRHandler(struct IRPowerKey *pkey)
 
 void str_hw_init(void)
 {
-#if (!PXP_ENV)
-	int ret;
-#endif
-
-#if (PXP_ENV)
-	printf("%s:Run in PXP env, return directly..\n", __func__);
-	return;
-#endif
 #if BL30_SUSPEND_DEBUG_EN
 	enter_func_print();
 	/*enable device & wakeup source interrupt*/
@@ -100,8 +90,8 @@ void str_hw_init(void)
 	vCECInit();
 #endif
 
-	vBackupAndClearGpioIrqReg();
-	vGpioIRQInit();
+//	vBackupAndClearGpioIrqReg();
+//	vGpioIRQInit();
 
 #ifdef CONFIG_ETHERNET
 	vETHInit();
@@ -110,7 +100,7 @@ void str_hw_init(void)
 #if BL30_SUSPEND_DEBUG_EN
 	if (!IS_EN(BL30_SARADC_WAKEUP_MASK))
 #endif
-		vKeyPadInit();
+//	vKeyPadInit();
 #if BL30_SUSPEND_DEBUG_EN
 	else
 		printf("skip SARADC wakeup\n");
@@ -128,10 +118,6 @@ void str_hw_disable(void)
 	enter_func_print();
 #endif
 
-#if (PXP_ENV)
-	printf("%s:Run in PXP env, return directly..\n", __func__);
-	return;
-#endif
 	/*disable wakeup source interrupt*/
 #if BL30_SUSPEND_DEBUG_EN
 	if (!IS_EN(BL30_IR_WAKEUP_MASK))
@@ -151,9 +137,9 @@ void str_hw_disable(void)
 #if BL30_SUSPEND_DEBUG_EN
 	if (!IS_EN(BL30_SARADC_WAKEUP_MASK))
 #endif
-		vKeyPadDeinit();
+//	vKeyPadDeinit();
 
-	vRestoreGpioIrqReg();
+//	vRestoreGpioIrqReg();
 	vDSPVadWakeupDeinit();
 
 #if BL30_SUSPEND_DEBUG_EN
@@ -230,21 +216,24 @@ u32 str_power_on(int shutdown_flag)
 {
 	u32 ret = 0;
 
-#if (!PXP_ENV)
 	(void)shutdown_flag;
 #if BL30_SUSPEND_DEBUG_EN
 	enter_func_print();
 	if (!IS_EN(BL30_SKIP_POWER_SWITCH)) {
 #endif
-		VDDCPU_on();
+		if (GET_MODULE_VAL(EE_PWR_DN, SYS_DEEP_MODE))
+			VDDEE_on();
+		else
+			printf("EE power always on ...\n");
 
-		ret = vddee_and_vddddr_ctrl(0);
+		if (GET_MODULE_VAL(DDR, SYS_DEEP_MODE) != DDR_NORMAL)
+			VDDCPU_on();
+		else
+			printf("DDR is normal, don't touch vdd_ddr power.\n");
 
-		VCC3V3_CSI_DVB_on();
+		VDDIO_C_on();
 
-		VCC_5V_on();
-		VCC_5V_USB_on();
-
+//		ret = vddee_and_vddddr_ctrl(0);
 		/*Wait POWERON_VDDCPU_DELAY for VDDCPU stable*/
 		vTaskDelay(POWERON_VDDCPU_DELAY);
 
@@ -256,42 +245,36 @@ u32 str_power_on(int shutdown_flag)
 	show_pwm_regs();
 	exit_func_print();
 #endif
-#else
-	(void)vddee_and_vddddr_ctrl;
-	(void) shutdown_flag;
-	printf("%s:Run in PXP env, return directly..\n", __func__);
 	ao_domain_resume(0);
-	return 0;
-#endif
+
 	return ret;
 }
 
 u32 str_power_off(int shutdown_flag)
 {
-	u32 ret = 0;
+	//u32 ret;
 
-#if (PXP_ENV)
-	(void) shutdown_flag;
-	printf("%s:Run in PXP env, return directly..\n", __func__);
-	ao_domain_suspend(0);
-	return 0;
-#else
 	(void)shutdown_flag;
+	ao_domain_suspend(0);
 #if BL30_SUSPEND_DEBUG_EN
 	enter_func_print();
 	if (!IS_EN(BL30_SKIP_POWER_SWITCH)) {
 #endif
-		VCC_5V_USB_off();
-		VCC_5V_off();
-		VCC3V3_CSI_DVB_off();
 
-		if (shutdown_flag)
-			VCC_5V_HDMI_off();
-
-		ret = vddee_and_vddddr_ctrl(1);
+		(void) vddee_and_vddddr_ctrl;
+//		vddee_and_vddddr_ctrl(1);
 
 		/***power off A510 vdd_cpu***/
-		VDDCPU_off();
+		VDDIO_C_off();
+		if (GET_MODULE_VAL(DDR, SYS_DEEP_MODE) != DDR_NORMAL)
+			VDDCPU_off();
+		else
+			printf("DDR is normal, don't touch vdd_ddr power.\n");
+
+		if (GET_MODULE_VAL(EE_PWR_DN, SYS_DEEP_MODE))
+			VDDEE_off();
+		else
+			printf("EE power always on ...\n");
 
 		printf("Power down\n");
 #if BL30_SUSPEND_DEBUG_EN
@@ -301,6 +284,6 @@ u32 str_power_off(int shutdown_flag)
 	show_pwm_regs();
 	exit_func_print();
 #endif
-#endif
-	return ret;
+
+	return 0;
 }
