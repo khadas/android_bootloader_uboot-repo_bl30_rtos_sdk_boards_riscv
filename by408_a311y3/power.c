@@ -79,10 +79,12 @@ void str_hw_init(void)
 #if BL30_SUSPEND_DEBUG_EN
 	else
 		printf("skip IR wakeup\n");
-
+#endif
+	vRtcEnableIrq();
+#if BL30_SUSPEND_DEBUG_EN
 	if (IS_EN(BL30_RTC_WAKEUP_MASK)) {
 		printf("skip RTC wakeup\n");
-		vRtcAlarmClr();
+		vRtcDisableIrq();
 	}
 #endif
 
@@ -133,7 +135,7 @@ void str_hw_disable(void)
 #ifdef CONFIG_CEC_WAKEUP
 	vCECDeinit();
 #endif
-
+	vRtcDisableIrq();
 #if BL30_SUSPEND_DEBUG_EN
 	if (!IS_EN(BL30_SARADC_WAKEUP_MASK))
 #endif

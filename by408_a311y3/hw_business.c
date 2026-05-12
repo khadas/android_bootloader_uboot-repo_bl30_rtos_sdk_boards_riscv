@@ -52,7 +52,7 @@ void hw_business_process(void)
 #endif
 
 #ifdef CONFIG_RTC
-	rtc_init();
+	vRtcInit();
 #endif
 
 #ifdef CONFIG_ETHERNET

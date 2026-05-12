@@ -91,11 +91,11 @@ void str_hw_init(void)
 			printf("skip IR wakeup\n");
 #endif
 
-	rtc_enable_irq();
+	vRtcEnableIrq();
 #if BL30_SUSPEND_DEBUG_EN
 	if (IS_EN(BL30_RTC_WAKEUP_MASK)) {
 		printf("skip RTC wakeup\n");
-		rtc_disable_irq();
+		vRtcDisableIrq();
 	}
 #endif
 
@@ -137,7 +137,7 @@ void str_hw_disable(void)
 		vKeyPadDeinit();
 
 	vRestoreGpioIrqReg();
-	rtc_disable_irq();
+	vRtcDisableIrq();
 	vDSPVadWakeupDeinit();
 
 #if BL30_SUSPEND_DEBUG_EN

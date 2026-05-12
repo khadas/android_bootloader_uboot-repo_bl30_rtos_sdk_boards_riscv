@@ -24,8 +24,7 @@ void hw_business_process(void)
 	iUartInit();
 	iMboxInit();
 	//	vCecCallbackInit(CEC_CHIP_SC2);
-	//	vRtcInit();
-	rtc_init();
+	vRtcInit();
 	vETHMailboxCallback();
 	create_str_task();
 #ifdef CONFIG_LEDS

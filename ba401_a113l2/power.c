@@ -79,7 +79,7 @@ void str_hw_init(void)
 #if defined(ENABLE_KEYPAD)
 	vKeyPadInit();
 #endif
-	rtc_enable_irq();
+	vRtcEnableIrq();
 }
 
 void str_hw_disable(void)
@@ -91,7 +91,7 @@ void str_hw_disable(void)
 	vKeyPadDeinit();
 #endif
 	vRestoreGpioIrqReg();
-	rtc_disable_irq();
+	vRtcDisableIrq();
 }
 
 u32 str_power_on(int shutdown_flag)

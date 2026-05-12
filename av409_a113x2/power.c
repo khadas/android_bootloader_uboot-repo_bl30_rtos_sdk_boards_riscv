@@ -79,7 +79,7 @@ void str_hw_init(void)
 	vBackupAndClearGpioIrqReg();
 	vGpioIRQInit();
 	vKeyPadInit();
-	rtc_enable_irq();
+	vRtcEnableIrq();
 	vDSPVadWakeupInit();
 }
 
@@ -90,7 +90,7 @@ void str_hw_disable(void)
 	vETHDeint();
 	vKeyPadDeinit();
 	vRestoreGpioIrqReg();
-	rtc_disable_irq();
+	vRtcDisableIrq();
 	vDSPVadWakeupDeinit();
 
 #if defined(CONFIG_WATCHDOG)

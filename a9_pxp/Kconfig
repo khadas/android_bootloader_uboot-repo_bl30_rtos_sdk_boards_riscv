@@ -22,6 +22,7 @@ config BOARD_A9_PXP
 	#select ETHERNET
 	#select ETHERNET_CFG
 	select RTC
+	select RTC_STORAGE_FORMAT_GRAY
 	select VERSION_FULL_INFO
 	select WIFI_BT_WAKE
 	select SPI
