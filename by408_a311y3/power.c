@@ -90,8 +90,8 @@ void str_hw_init(void)
 	vCECInit();
 #endif
 
-//	vBackupAndClearGpioIrqReg();
-//	vGpioIRQInit();
+	vBackupAndClearGpioIrqReg();
+	vGpioIRQInit();
 
 #ifdef CONFIG_ETHERNET
 	vETHInit();
@@ -139,7 +139,7 @@ void str_hw_disable(void)
 #endif
 //	vKeyPadDeinit();
 
-//	vRestoreGpioIrqReg();
+	vRestoreGpioIrqReg();
 	vDSPVadWakeupDeinit();
 
 #if BL30_SUSPEND_DEBUG_EN
