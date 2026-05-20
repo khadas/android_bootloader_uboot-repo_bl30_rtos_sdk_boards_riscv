@@ -17,7 +17,7 @@ config BOARD_BY401_A311Y3
 	select KEY
 	select PWM
 	select TIMER_SOURCE
-	select SARADC
+	select SARADC_S7D
 	select IR
 	#select ETHERNET
 	#select ETHERNET_CFG
