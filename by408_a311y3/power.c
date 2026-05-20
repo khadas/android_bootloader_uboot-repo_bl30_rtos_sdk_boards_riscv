@@ -19,6 +19,7 @@
 #include "keypad.h"
 #include "timer_source.h"
 #include "power.h"
+#include "watchdog.h"
 #include "mailbox-api.h"
 #include "suspend_debug.h"
 #if BL30_SUSPEND_DEBUG_EN
@@ -72,6 +73,11 @@ static void vIRHandler(struct IRPowerKey *pkey)
 
 void str_hw_init(void)
 {
+#if defined(CONFIG_WATCHDOG)
+	vSetWdtFlag();
+	vWatchdogEnable();
+#endif
+
 #if BL30_SUSPEND_DEBUG_EN
 	enter_func_print();
 	/*enable device & wakeup source interrupt*/
@@ -166,6 +172,11 @@ void str_hw_disable(void)
 #endif
 #if BL30_SUSPEND_DEBUG_EN
 	exit_func_print();
+#endif
+
+#if defined(CONFIG_WATCHDOG)
+	vWatchdogDisable();
+	vClrWdtFlag();
 #endif
 }
 
