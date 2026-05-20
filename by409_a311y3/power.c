@@ -101,7 +101,7 @@ void str_hw_init(void)
 #if BL30_SUSPEND_DEBUG_EN
 	if (!IS_EN(BL30_SARADC_WAKEUP_MASK))
 #endif
-//	vKeyPadInit();
+		vKeyPadInit();
 #if BL30_SUSPEND_DEBUG_EN
 	else
 		printf("skip SARADC wakeup\n");
@@ -138,7 +138,7 @@ void str_hw_disable(void)
 #if BL30_SUSPEND_DEBUG_EN
 	if (!IS_EN(BL30_SARADC_WAKEUP_MASK))
 #endif
-//	vKeyPadDeinit();
+		vKeyPadDeinit();
 
 	vRestoreGpioIrqReg();
 	vDSPVadWakeupDeinit();
