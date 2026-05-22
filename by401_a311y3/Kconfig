@@ -19,8 +19,8 @@ config BOARD_BY401_A311Y3
 	select TIMER_SOURCE
 	select SARADC_S7D
 	select IR
-	#select ETHERNET
-	#select ETHERNET_CFG
+	select ETHERNET
+	select ETHERNET_CFG
 	select RTC
 	select RTC_STORAGE_FORMAT_GRAY
 	select VERSION_FULL_INFO
