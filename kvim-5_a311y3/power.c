@@ -46,6 +46,7 @@ static TaskHandle_t hdmirxTask;
 
 #ifdef CONFIG_IR
 static struct IRPowerKey prvPowerKeyList[] = {
+	{ 0xeb14ff00, IR_NORMAL }, /* ref khadas pwr */
 	{ 0xef10fe01, IR_NORMAL }, /* ref tv pwr */
 	{ 0xba45bd02, IR_NORMAL }, /* small ir pwr */
 	{ 0xef10fb04, IR_NORMAL }, /* old ref tv pwr */
