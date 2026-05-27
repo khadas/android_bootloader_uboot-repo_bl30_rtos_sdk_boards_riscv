@@ -24,6 +24,7 @@ config BOARD_BY401_A311Y3
 	select RTC
 	select RTC_STORAGE_FORMAT_GRAY
 	select VERSION_FULL_INFO
+	select HDMIRX
 	select WIFI_BT_WAKE
 	select SPI
 	#select SPI_TEST

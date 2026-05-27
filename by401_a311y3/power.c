@@ -27,16 +27,21 @@
 #include "suspend_err.h"
 #include "rtc.h"
 #include "board_common.h"
+#include "hdmirx_wake.h"
 #include "stick_mem.h"
 #include "dsp.h"
 #include "hdmi_cec.h"
 #include "ao_domain_ress.h"
 #include "meson-pm.h"
-
+#define CONFIG_HDMIRX_PLUGIN_WAKEUP
+#define CONFIG_HDMIRX_TMDS_WAKEUP
 //HIZ_GPIO_CTRL(VCC_5V_USB, GPIO_INVALID) // TODO: module owner must check!
 GE_GPIO_CTRL(VDDCPU, GPIOD_2, NOINVERT) // TODO: module owner must check!
 GE_GPIO_CTRL(VDDIO_C, GPIOD_12, NOINVERT) // TODO: module owner must check!
 GE_GPIO_CTRL(VDDEE, GPIO_TEST_N, NOINVERT)
+#ifdef CONFIG_HDMIRX_TMDS_WAKEUP
+static TaskHandle_t hdmirxTask;
+#endif
 
 #ifdef CONFIG_IR
 static struct IRPowerKey prvPowerKeyList[] = {
@@ -108,6 +113,14 @@ void str_hw_init(void)
 	else
 		printf("skip SARADC wakeup\n");
 #endif
+#ifdef CONFIG_HDMIRX_PLUGIN_WAKEUP
+	if (REG32(TOP_EDID_RAM_OVR0_DATA_A9) & 0x1)
+		hdmirx_GpioIRQRegister();
+#endif
+#ifdef CONFIG_HDMIRX_TMDS_WAKEUP
+		xTaskCreate(vHDMIRX_task, "HDMIRXtask", configMINIMAL_STACK_SIZE,
+				NULL, 2, &hdmirxTask);
+#endif
 
 	vDSPVadWakeupInit();
 #if BL30_SUSPEND_DEBUG_EN
@@ -144,7 +157,14 @@ void str_hw_disable(void)
 
 	vRestoreGpioIrqReg();
 	vDSPVadWakeupDeinit();
-
+#ifdef CONFIG_HDMIRX_TMDS_WAKEUP
+		if (hdmirxTask)
+			vTaskDelete(hdmirxTask);
+#endif
+#ifdef CONFIG_HDMIRX_PLUGIN_WAKEUP
+	if (REG32(TOP_EDID_RAM_OVR0_DATA_A9) & 0x1)
+		hdmirx_GpioIRQFree();
+#endif
 #if BL30_SUSPEND_DEBUG_EN
 	exit_func_print();
 #endif
