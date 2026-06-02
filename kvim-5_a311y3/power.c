@@ -33,6 +33,7 @@
 #include "dsp.h"
 #include "hdmi_cec.h"
 #include "ao_domain_ress.h"
+#include "tpwake.h"
 #include "meson-pm.h"
 #define CONFIG_HDMIRX_PLUGIN_WAKEUP
 #define CONFIG_HDMIRX_TMDS_WAKEUP
@@ -71,6 +72,9 @@ static void vIRHandler(struct IRPowerKey *pkey)
 	STR_Wakeup_src_Queue_Send_FromISR(buf);
 };
 #endif
+
+void Tp_GpioIRQRegister(void);
+void Tp_GpioIRQFree(void);
 
 void str_hw_init(void)
 {
@@ -141,6 +145,7 @@ void str_hw_init(void)
 #endif
 
 	vDSPVadWakeupInit();
+	Tp_GpioIRQRegister();
 #if BL30_SUSPEND_DEBUG_EN
 	exit_func_print();
 #endif
@@ -192,6 +197,7 @@ AO_DOMAIN_WAKEUP_SOURCES:
 #endif
 	vRtcDisableIrq();
 	vRestoreGpioIrqReg();
+	Tp_GpioIRQFree();
 #if BL30_SUSPEND_DEBUG_EN
 	exit_func_print();
 #endif
