@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include "FreeRTOS.h"
 #include "common.h"
+#include "i2c_v2.h"
 #include "gpio.h"
 #include "ir.h"
 #include "eth.h"
@@ -35,8 +36,16 @@
 #include "ao_domain_ress.h"
 #include "tpwake.h"
 #include "meson-pm.h"
+
 #define CONFIG_HDMIRX_PLUGIN_WAKEUP
 #define CONFIG_HDMIRX_TMDS_WAKEUP
+#define MCU_I2C_MODULE_ID 0
+
+static struct xI2cModule mcu_i2c = {
+	.I2C_Module_id = MCU_I2C_MODULE_ID,
+	.I2C_Mode = I2C_MODE_MASTER,
+};
+
 //HIZ_GPIO_CTRL(VCC_5V_USB, GPIO_INVALID) // TODO: module owner must check!
 GE_GPIO_CTRL(VDDCPU, GPIOD_2, NOINVERT) // TODO: module owner must check!
 GE_GPIO_CTRL(VDDIO_C, GPIOD_12, NOINVERT) // TODO: module owner must check!
@@ -307,6 +316,19 @@ u32 str_power_on(int shutdown_flag)
 	return ret;
 }
 
+void mcu_i2c_init(void);
+void mcu_i2c_init(void)
+{
+	// set pinmux
+	xPinmuxSet(GPIOD_6, PIN_FUNC1);
+	xPinmuxSet(GPIOD_7, PIN_FUNC1);
+	//set ds and pull up
+	xPinconfSet(GPIOD_6, PINF_CONFIG_BIAS_PULL_UP | PINF_CONFIG_DRV_STRENGTH_3);
+	xPinconfSet(GPIOD_7, PINF_CONFIG_BIAS_PULL_UP | PINF_CONFIG_DRV_STRENGTH_3);
+
+	xI2cPortInit(&mcu_i2c);
+}
+
 u32 str_power_off(int shutdown_flag)
 {
 	(void)shutdown_flag;
@@ -330,6 +352,16 @@ u32 str_power_off(int shutdown_flag)
 			printf("EE power always on ...\n");
 		}
 
+		if (shutdown_flag){
+			uint8_t val = 1;
+
+			printf("mcu off\n");
+			mcu_i2c_init();
+			// Poweroff MCU
+			if (xI2cMesonWrite(&mcu_i2c, 0x18, 0x80, &val, 1) < 0) {
+				printf("power off mcu fail\n");
+			}
+		}
 		printf("Power down\n");
 #if BL30_SUSPEND_DEBUG_EN
 	} else

@@ -17,6 +17,7 @@ config BOARD_KVIM5_A311Y3
 	select PWM
 	select TIMER_SOURCE
 	select SARADC_S7D
+	select I2C_V2
 	select IR
 	select ETHERNET
 	select ETHERNET_CFG
