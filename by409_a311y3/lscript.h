@@ -8,6 +8,6 @@
 #define _LSCRIPT_H_
 
 #define configMEM_START 0xf3c00000
-#define configMEM_LEN (92 * 1024) //temporarily 92K for bringup, target 100K
+#define configMEM_LEN (100 * 1024)
 
 #endif
