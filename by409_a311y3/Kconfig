@@ -5,7 +5,6 @@
 config BOARD_BY409_A311Y3
 	bool "Amlogic BY409_A311Y3 Board"
 	select SOC_A9
-	select BRINGUP
 	select LIBC_AML
 	select COMMON
 	select GET_VERSION

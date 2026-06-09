@@ -23,7 +23,7 @@
 #include "mailbox-api.h"
 #include "suspend_debug.h"
 #if BL30_SUSPEND_DEBUG_EN
-#include "suspend_debug_s6.h"
+#include "suspend_debug_a9.h"
 #endif
 #include "suspend_err.h"
 #include "rtc.h"
@@ -88,6 +88,7 @@ void str_hw_init(void)
 		vIRInit(MODE_HARD_NEC, GPIOD_5, PIN_FUNC1, prvPowerKeyList,
 			ARRAY_SIZE(prvPowerKeyList), vIRHandler);
 #endif
+
 #if BL30_SUSPEND_DEBUG_EN
 	else
 		printf("skip IR wakeup\n");
@@ -153,7 +154,7 @@ void str_hw_disable(void)
 #endif
 
 #ifdef CONFIG_CEC_WAKEUP
-		vCECDeinit();
+	vCECDeinit();
 #endif
 	vRtcDisableIrq();
 #if BL30_SUSPEND_DEBUG_EN
@@ -172,7 +173,7 @@ void str_hw_disable(void)
 		hdmirx_GpioIRQFree();
 #endif
 #if BL30_SUSPEND_DEBUG_EN
-		exit_func_print();
+	exit_func_print();
 #endif
 
 #if defined(CONFIG_WATCHDOG)
@@ -181,62 +182,24 @@ void str_hw_disable(void)
 #endif
 }
 
-#define STEP_VOL	30  // 30mV steps
-
 static u32 __vddee_and_vddddr_ctrl(int *cur_vol, int target)
 {
 	int ret;
-	int ee_vol, ddr_vol;
-	int step;
 
-	/* 1. If VDD_DDR does not exist, only set the vol of vddee */
-	ee_vol = vPwmMesongetvoltage(VDDEE_VOLT);
-	if (ee_vol < 0) {
-		*cur_vol = 0;
+	ret = vPwmMesongetvoltage(VDDEE_DDR_GPU_VOLT);
+	if (ret < 0)
 		return PWR_ERROR_VDDEE;
-	}
-	*cur_vol = ee_vol;
+	*cur_vol = ret;
 
-	ddr_vol = vPwmMesongetvoltage(VDDDDR_VOLT);
-	if (ddr_vol < 0) {
-		ret = vPwmMesonsetvoltage(VDDEE_VOLT, target);
-		if (ret < 0)
-			return PWR_ERROR_DDR_EN + PWR_ERROR_VDDEE;
+	ret = vPwmMesonsetvoltage(VDDEE_DDR_GPU_VOLT, target);
+	if (ret < 0)
+		return PWR_ERROR_VDDEE;
 
-		goto DONE;
-	}
-
-	/* 2. Adjust target voltage, step by step.
-	 * NOTE: Assumes VDDEE and VDDDDR voltages are the same.
-	 */
-	step = (ee_vol > target) ? 0 - STEP_VOL : STEP_VOL;
-
-	while (ee_vol != target) {
-		ee_vol += step;
-		if (step < 0)
-			ee_vol = ee_vol < target ? target : ee_vol;
-		else
-			ee_vol = ee_vol > target ? target : ee_vol;
-
-		ret = vPwmMesonsetvoltage(VDDEE_VOLT, ee_vol);
-		if (ret < 0)
-			return PWR_ERROR_VDDEE + PWR_ERROR_FLAG_STEP;
-
-
-		ret = vPwmMesonsetvoltage(VDDDDR_VOLT, ee_vol);
-		if (ret < 0)
-			return PWR_ERROR_DDR_EN + PWR_ERROR_FLAG_STEP;
-
-		//		printf("ee&ddr cur vol [%d], target vol [%d]\n", ee_vol, target);
-		//		vTaskDelay(pdMS_TO_TICKS(3000));
-	}
-
-DONE:
 	return 0;
 }
 
 static int vdd_ee;
-#define VDDEE_STR_VOLT	710 // 710mv for tsmc 6nm
+#define VDDEE_STR_VOLT	680
 
 static u32 vddee_and_vddddr_ctrl(int is_suspend)
 {
@@ -268,7 +231,7 @@ u32 str_power_on(int shutdown_flag)
 		VDDIO_C_on();
 		SOC_PERI_on();
 
-		//		ret = vddee_and_vddddr_ctrl(0);
+		ret = vddee_and_vddddr_ctrl(0);
 
 		//		VCC3V3_CSI_DVB_on();
 		//
@@ -293,16 +256,14 @@ u32 str_power_on(int shutdown_flag)
 
 u32 str_power_off(int shutdown_flag)
 {
-	//u32 ret;
-
 	(void)shutdown_flag;
 	ao_domain_suspend(0);
 #if BL30_SUSPEND_DEBUG_EN
 	enter_func_print();
 	if (!IS_EN(BL30_SKIP_POWER_SWITCH)) {
 #endif
-		(void) vddee_and_vddddr_ctrl;
-//		vddee_and_vddddr_ctrl(1);
+		vddee_and_vddddr_ctrl(1);
+
 		/***power off A510 vdd_cpu***/
 		SOC_PERI_off();
 		VDDIO_C_off();
