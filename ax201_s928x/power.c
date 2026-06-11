@@ -19,7 +19,6 @@
 #include "keypad.h"
 #include "timer_source.h"
 #include "vad_suspend.h"
-#include "wakeup.h"
 #include "power.h"
 #include "watchdog.h"
 #include "mailbox-api.h"
@@ -78,7 +77,6 @@ void str_hw_init(void)
 	vGpioIRQInit();
 	vETHInit();
 	vKeyPadInit();
-	Bt_GpioIRQRegister();
 }
 
 void str_hw_disable(void)
@@ -89,7 +87,6 @@ void str_hw_disable(void)
 #ifdef CONFIG_CEC_WAKEUP
 	vCECDeinit();
 #endif
-	Bt_GpioIRQFree();
 	vKeyPadDeinit();
 	vRestoreGpioIrqReg();
 

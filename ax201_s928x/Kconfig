@@ -24,6 +24,7 @@ config BOARD_AX201_S928X
 	select ETHERNET_CFG
 	select VRTC
 	select VERSION_FULL_INFO
+	select WIFI_BT_WAKE
 	select WATCHDOG
 	help
 	  Enable Amlogic AX201 Board.
