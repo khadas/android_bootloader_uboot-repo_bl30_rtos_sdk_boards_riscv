@@ -107,6 +107,17 @@ void str_hw_init(void)
 	vBackupAndClearGpioIrqReg();
 	vGpioIRQInit();
 
+	/* If the EE is powered off,
+	 * most wake-up sources will not be supported.
+	 */
+	if (GET_MODULE_VAL(EE_PWR_DN, SYS_DEEP_MODE)) {
+		/* Wi-Fi/BT wakeup needs to be disabled
+		 * since the wake pin is on EE.
+		 */
+		suspend_debug_flag |= BL30_BT_WAKEUP_MASK;
+		return;
+	}
+
 #ifdef CONFIG_ETHERNET
 	vETHInit();
 #endif
@@ -139,7 +150,34 @@ void str_hw_disable(void)
 #if BL30_SUSPEND_DEBUG_EN
 	enter_func_print();
 #endif
+	/* If the EE is powered off,
+	 * most wake-up sources will not be supported.
+	 */
+	if (GET_MODULE_VAL(EE_PWR_DN, SYS_DEEP_MODE))
+		goto AO_DOMAIN_WAKEUP_SOURCES;
 
+
+	vDSPVadWakeupDeinit();
+
+	#ifdef CONFIG_HDMIRX_TMDS_WAKEUP
+			if (hdmirxTask)
+				vTaskDelete(hdmirxTask);
+	#endif
+	#ifdef CONFIG_HDMIRX_PLUGIN_WAKEUP
+		if (REG32(TOP_EDID_RAM_OVR0_DATA_A9) & 0x1)
+			hdmirx_GpioIRQFree();
+	#endif
+
+#if BL30_SUSPEND_DEBUG_EN
+	if (!IS_EN(BL30_SARADC_WAKEUP_MASK))
+#endif
+		vKeyPadDeinit();
+
+#ifdef CONFIG_ETHERNET
+	vETHDeint();
+#endif
+
+AO_DOMAIN_WAKEUP_SOURCES:
 	/*disable wakeup source interrupt*/
 #if BL30_SUSPEND_DEBUG_EN
 	if (!IS_EN(BL30_IR_WAKEUP_MASK))
@@ -148,29 +186,11 @@ void str_hw_disable(void)
 		vIRDeint();
 #endif
 
-#ifdef CONFIG_ETHERNET
-	vETHDeint();
-#endif
-
 #ifdef CONFIG_CEC_WAKEUP
 	vCECDeinit();
 #endif
 	vRtcDisableIrq();
-#if BL30_SUSPEND_DEBUG_EN
-	if (!IS_EN(BL30_SARADC_WAKEUP_MASK))
-#endif
-		vKeyPadDeinit();
-
 	vRestoreGpioIrqReg();
-	vDSPVadWakeupDeinit();
-#ifdef CONFIG_HDMIRX_TMDS_WAKEUP
-		if (hdmirxTask)
-			vTaskDelete(hdmirxTask);
-#endif
-#ifdef CONFIG_HDMIRX_PLUGIN_WAKEUP
-	if (REG32(TOP_EDID_RAM_OVR0_DATA_A9) & 0x1)
-		hdmirx_GpioIRQFree();
-#endif
 #if BL30_SUSPEND_DEBUG_EN
 	exit_func_print();
 #endif
@@ -198,7 +218,7 @@ static u32 __vddee_and_vddddr_ctrl(int *cur_vol, int target)
 }
 
 static int vdd_ee;
-#define VDDEE_STR_VOLT	680
+#define VDDEE_STR_VOLT	710
 
 static u32 vddee_and_vddddr_ctrl(int is_suspend)
 {
@@ -213,14 +233,17 @@ u32 str_power_on(int shutdown_flag)
 	u32 ret = 0;
 
 	(void)shutdown_flag;
+	pre_aodomain_resume(0);
 #if BL30_SUSPEND_DEBUG_EN
 	enter_func_print();
 	if (!IS_EN(BL30_SKIP_POWER_SWITCH)) {
 #endif
 		if (GET_MODULE_VAL(EE_PWR_DN, SYS_DEEP_MODE))
 			VDDEE_on();
-		else
+		else {
+			ret = vddee_and_vddddr_ctrl(0);
 			printf("EE power always on ...\n");
+		}
 
 		if (GET_MODULE_VAL(DDR, SYS_DEEP_MODE) != DDR_NORMAL)
 			VDDCPU_on();
@@ -229,7 +252,6 @@ u32 str_power_on(int shutdown_flag)
 
 		VDDIO_C_on();
 
-		ret = vddee_and_vddddr_ctrl(0);
 		/*Wait POWERON_VDDCPU_DELAY for VDDCPU stable*/
 		vTaskDelay(POWERON_VDDCPU_DELAY);
 
@@ -254,7 +276,6 @@ u32 str_power_off(int shutdown_flag)
 	enter_func_print();
 	if (!IS_EN(BL30_SKIP_POWER_SWITCH)) {
 #endif
-		vddee_and_vddddr_ctrl(1);
 
 		/***power off A510 vdd_cpu***/
 		VDDIO_C_off();
@@ -265,8 +286,10 @@ u32 str_power_off(int shutdown_flag)
 
 		if (GET_MODULE_VAL(EE_PWR_DN, SYS_DEEP_MODE))
 			VDDEE_off();
-		else
+		else {
+			vddee_and_vddddr_ctrl(1);
 			printf("EE power always on ...\n");
+		}
 
 		printf("Power down\n");
 #if BL30_SUSPEND_DEBUG_EN
@@ -276,6 +299,7 @@ u32 str_power_off(int shutdown_flag)
 	show_pwm_regs();
 	exit_func_print();
 #endif
+	post_aodomain_suspend(0);
 
 	return 0;
 }
