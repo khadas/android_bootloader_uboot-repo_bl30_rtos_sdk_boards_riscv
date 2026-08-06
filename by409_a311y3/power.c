@@ -202,9 +202,13 @@ AO_DOMAIN_WAKEUP_SOURCES:
 #endif
 }
 
-static u32 __vddee_and_vddddr_ctrl(int *cur_vol, int target)
+static uint32_t hw_id;
+
+static u32 __vddee_and_other_ctrl(int *cur_vol, int target)
 {
 	int ret;
+
+	get_board_id(&hw_id);
 
 	ret = vPwmMesongetvoltage(VDDEE_DDR_GPU_VOLT);
 	if (ret < 0)
@@ -221,12 +225,12 @@ static u32 __vddee_and_vddddr_ctrl(int *cur_vol, int target)
 static int vdd_ee;
 #define VDDEE_STR_VOLT	710
 
-static u32 vddee_and_vddddr_ctrl(int is_suspend)
+static u32 vddee_and_other_ctrl(int str_state)
 {
-	if (is_suspend)
-		return __vddee_and_vddddr_ctrl(&vdd_ee, VDDEE_STR_VOLT);
+	if (str_state == SUSPEND)
+		return __vddee_and_other_ctrl(&vdd_ee, VDDEE_STR_VOLT);
 	else
-		return __vddee_and_vddddr_ctrl(&vdd_ee, vdd_ee);
+		return __vddee_and_other_ctrl(&vdd_ee, vdd_ee);
 }
 
 u32 str_power_on(int shutdown_flag)
@@ -242,7 +246,7 @@ u32 str_power_on(int shutdown_flag)
 		if (GET_MODULE_VAL(EE_PWR_DN, SYS_DEEP_MODE))
 			VDDEE_on();
 		else {
-			ret = vddee_and_vddddr_ctrl(0);
+			ret = vddee_and_other_ctrl(RESUME);
 			printf("EE power always on ...\n");
 		}
 
@@ -262,7 +266,7 @@ u32 str_power_on(int shutdown_flag)
 	}
 	/* size over load */
 	dump_cpu_fsm_regs();
-	show_pwm_regs();
+	show_pwm_regs(hw_id);
 	exit_func_print();
 #endif
 	ao_domain_resume(0);
@@ -305,7 +309,7 @@ u32 str_power_off(int shutdown_flag)
 	enter_func_print();
 	if (!IS_EN(BL30_SKIP_POWER_SWITCH)) {
 #endif
-		vddee_and_vddddr_ctrl(1);
+		vddee_and_other_ctrl(SUSPEND);
 
 		/***power off A510 vdd_cpu***/
 		SOC_PERI_off();
@@ -328,7 +332,7 @@ u32 str_power_off(int shutdown_flag)
 	} else
 		printf("skip power switch\n");
 	dump_cpu_fsm_regs();
-	show_pwm_regs();
+	show_pwm_regs(hw_id);
 	exit_func_print();
 #endif
 	post_aodomain_suspend(0);

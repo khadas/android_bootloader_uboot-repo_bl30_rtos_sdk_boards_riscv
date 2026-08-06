@@ -161,7 +161,8 @@ void str_hw_disable(void)
 #endif
 }
 
-static u32 __vddee_and_vddddr_ctrl(int *cur_vol, int target)
+
+static u32 __vddee_and_other_ctrl(int *cur_vol, int target)
 {
 	int ret;
 
@@ -178,14 +179,14 @@ static u32 __vddee_and_vddddr_ctrl(int *cur_vol, int target)
 }
 
 static int vdd_ee;
-#define VDDEE_STR_VOLT	680
+#define VDDEE_STR_VOLT	710
 
-static u32 vddee_and_vddddr_ctrl(int is_suspend)
+static u32 vddee_and_other_ctrl(int str_state)
 {
-	if (is_suspend)
-		return __vddee_and_vddddr_ctrl(&vdd_ee, VDDEE_STR_VOLT);
+	if (str_state == SUSPEND)
+		return __vddee_and_other_ctrl(&vdd_ee, VDDEE_STR_VOLT);
 	else
-		return __vddee_and_vddddr_ctrl(&vdd_ee, vdd_ee);
+		return __vddee_and_other_ctrl(&vdd_ee, vdd_ee);
 }
 
 u32 str_power_on(int shutdown_flag)
@@ -210,7 +211,7 @@ u32 str_power_on(int shutdown_flag)
 
 		VDDIO_C_on();
 
-		ret = vddee_and_vddddr_ctrl(0);
+		ret = vddee_and_other_ctrl(RESUME);
 		/*Wait POWERON_VDDCPU_DELAY for VDDCPU stable*/
 		vTaskDelay(POWERON_VDDCPU_DELAY);
 
@@ -219,11 +220,11 @@ u32 str_power_on(int shutdown_flag)
 	}
 	/* size over load */
 	dump_cpu_fsm_regs();
-	show_pwm_regs();
+	show_pwm_regs(hw_id);
 	exit_func_print();
 #endif
 #else
-	(void)vddee_and_vddddr_ctrl;
+	(void)vddee_and_other_ctrl;
 	(void) shutdown_flag;
 	printf("%s:Run in PXP env, return directly..\n", __func__);
 	ao_domain_resume(0);
@@ -247,7 +248,7 @@ u32 str_power_off(int shutdown_flag)
 	enter_func_print();
 	if (!IS_EN(BL30_SKIP_POWER_SWITCH)) {
 #endif
-		vddee_and_vddddr_ctrl(1);
+		vddee_and_other_ctrl(SUSPEND);
 
 		/***power off A510 vdd_cpu***/
 		VDDIO_C_off();
@@ -266,7 +267,7 @@ u32 str_power_off(int shutdown_flag)
 	} else
 		printf("skip power switch\n");
 	dump_cpu_fsm_regs();
-	show_pwm_regs();
+	show_pwm_regs(hw_id);
 	exit_func_print();
 #endif
 #endif
