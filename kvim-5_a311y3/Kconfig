@@ -30,7 +30,7 @@ config BOARD_KVIM5_A311Y3
 	select RTC_STORAGE_FORMAT_GRAY
 	select VERSION_FULL_INFO
 	select HDMIRX
-	select WIFI_BT_WAKE
+	#select WIFI_BT_WAKE
 	select SPI
 	#select SPI_TEST
 	select WATCHDOG
