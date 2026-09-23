@@ -206,7 +206,7 @@ AO_DOMAIN_WAKEUP_SOURCES:
 
 static uint32_t hw_id;
 
-static u32 __vddee_and_other_ctrl(int *cur_vol, int target)
+static u32 _vddee_and_other_ctrl(int *old_vol_ee, int target_ee, int *old_vol_ddr, int target_ddr)
 {
 	int ret;
 
@@ -216,34 +216,48 @@ static u32 __vddee_and_other_ctrl(int *cur_vol, int target)
 		ret = vPwmMesongetvoltage(VDDEE_DDR_GPU_VOLT);
 		if (ret < 0)
 			return PWR_ERROR_VDDEE;
-		*cur_vol = ret;
+		*old_vol_ee = ret;
 
-		ret = vPwmMesonsetvoltage(VDDEE_DDR_GPU_VOLT, target);
+		ret = vPwmMesonsetvoltage(VDDEE_DDR_GPU_VOLT, target_ee);
 		if (ret < 0)
 			return PWR_ERROR_VDDEE;
 	} else { //by401 HW v1 or v2...
 		ret = vPwmMesongetvoltage(VDD_NPU_EE_VOLT_HW1);
 		if (ret < 0)
 			return PWR_ERROR_VDDEE;
-		*cur_vol = ret;
+		*old_vol_ee = ret;
 
-		ret = vPwmMesonsetvoltage(VDD_NPU_EE_VOLT_HW1, target);
+		ret = vPwmMesonsetvoltage(VDD_NPU_EE_VOLT_HW1, target_ee);
 		if (ret < 0)
 			return PWR_ERROR_VDDEE;
+
+		//ddr volt getting and setting is same up ee
+		ret = vPwmMesongetvoltage(VDD_DDR_VOLT_HW1);
+		if (ret < 0)
+			return PWR_ERROR_DDR_EN;
+		*old_vol_ddr = ret;
+
+		ret = vPwmMesonsetvoltage(VDD_DDR_VOLT_HW1, target_ddr);
+		if (ret < 0)
+			return PWR_ERROR_DDR_EN;
+
 	}
 
 	return 0;
 }
 
 static int vdd_ee;
-#define VDDEE_STR_VOLT	710
+static int vdd_ddr;
+//ddr volt is same with ee at str
+#define VDDEE_DDR_STR_VOLT	710
 
 static u32 vddee_and_other_ctrl(int str_state)
 {
 	if (str_state == SUSPEND)
-		return __vddee_and_other_ctrl(&vdd_ee, VDDEE_STR_VOLT);
+ 		return _vddee_and_other_ctrl(&vdd_ee, VDDEE_DDR_STR_VOLT,
+ 					     &vdd_ddr, VDDEE_DDR_STR_VOLT);
 	else
-		return __vddee_and_other_ctrl(&vdd_ee, vdd_ee);
+		return _vddee_and_other_ctrl(&vdd_ee, vdd_ee, &vdd_ddr, vdd_ddr);
 }
 
 u32 str_power_on(int shutdown_flag)
