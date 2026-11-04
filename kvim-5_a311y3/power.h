@@ -15,4 +15,7 @@ u32 str_power_on(int shutdown_flag);
 
 u32 str_power_off(int shutdown_flag);
 
+/* Register the board power related mailbox callbacks (e.g. 5G power hold). */
+void vPwrMailboxCallback(void);
+
 #endif

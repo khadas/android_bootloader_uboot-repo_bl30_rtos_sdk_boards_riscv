@@ -36,6 +36,7 @@ TaskHandle_t SpiMasterTestTaskHandler;
 TaskHandle_t SpiSlaveTestTaskHandler;
 #endif
 #include "hw_business.h"
+#include "power.h"
 
 void hw_business_process(void)
 {
@@ -45,6 +46,7 @@ void hw_business_process(void)
 
 #ifdef CONFIG_MAILBOX
 	iMboxInit();
+	vPwrMailboxCallback();
 #endif
 
 #ifdef CONFIG_CEC

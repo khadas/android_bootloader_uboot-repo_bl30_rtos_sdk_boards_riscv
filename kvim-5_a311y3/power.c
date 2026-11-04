@@ -51,6 +51,32 @@ GE_GPIO_CTRL(VDDCPU, GPIOD_2, NOINVERT) // TODO: module owner must check!
 GE_GPIO_CTRL(VDDIO_C, GPIOD_12, NOINVERT) // TODO: module owner must check!
 GE_GPIO_CTRL(PWR_CTL3, GPIOAO_2, NOINVERT) // TODO: module owner must check!
 GE_GPIO_CTRL(VDDEE, GPIO_TEST_N, NOINVERT)
+
+/*
+ * 5G module (PCIe) power hold flag, reported by the kernel through mailbox:
+ *   0: no 5G module, keep the original behavior (cut PWR_CTL3 in suspend)
+ *   1: 5G module inserted, PWR_CTL3 (GPIOAO_2, 5V for 5G) must stay powered
+ *      during suspend, otherwise the module loses power and PCIe errors out
+ *      after resume.
+ */
+static uint32_t pcie5g_pwr_hold;
+
+static void *prvPcie5gPwrSet(void *msg)
+{
+	uint32_t hold = *(uint32_t *)msg;
+
+	pcie5g_pwr_hold = !!hold;
+	printf("PCIE5G: pwr_hold=%u\n", pcie5g_pwr_hold);
+
+	return NULL;
+}
+
+void vPwrMailboxCallback(void)
+{
+	xInstallRemoteMessageCallbackFeedBack(REE2AO_CHANNEL,
+			MBX_CMD_SET_PCIE5G_PWR, prvPcie5gPwrSet, 1);
+}
+
 #ifdef CONFIG_HDMIRX_TMDS_WAKEUP
 static TaskHandle_t hdmirxTask;
 #endif
@@ -364,7 +390,15 @@ u32 str_power_off(int shutdown_flag)
 				printf("power off mcu fail\n");
 			}
 		}
-		PWR_CTL3_off();
+		/*
+		 * Keep 5V on for the inserted 5G module, but always cut it on a
+		 * real power off / reboot.
+		 */
+		if (pcie5g_pwr_hold && !shutdown_flag) {
+			printf("PCIE5G: inserted, keep PWR_CTL3 on\n");
+		} else {
+			PWR_CTL3_off();
+		}
 		printf("Power down\n");
 #if BL30_SUSPEND_DEBUG_EN
 	} else
